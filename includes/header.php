@@ -43,11 +43,19 @@ $pageTitle = $pageTitle ?? 'ELINA';
     <!-- App CSS -->
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=<?= time() ?>">
 
+    <!-- Tailwind CSS -->
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/tailwind.css?v=<?= time() ?>">
+
     <!-- Dark Mode: apply saved theme before render to prevent flash -->
     <script>
         (function () { var t = localStorage.getItem('theme'); if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); })();
     </script>
 </head>
 
-<body>
+<body class="preload">
+    <script>
+        window.addEventListener('load', function () {
+            document.body.classList.remove('preload');
+        });
+    </script>
     <div class="app-container">

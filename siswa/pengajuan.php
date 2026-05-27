@@ -182,42 +182,37 @@ foreach ($requests as $r) {
     <div class="card mb-3">
         <div class="card-header">
             <h3 class="card-title">
-                <i class="fas fa-file-signature" style="margin-right:8px;color:var(--primary-light);"></i>Pengajuan
-                Penempatan PKL
+                <i class="fas fa-file-signature" style="margin-right:8px;color:#94a3b8;"></i>Pengajuan Penempatan PKL
             </h3>
             <?php if (!$hasPendingRequest && !$hasPlacement): ?>
                 <button class="btn btn-primary btn-sm" onclick="openAddModal()">
                     <i class="fas fa-plus"></i> Ajukan Baru
                 </button>
             <?php elseif ($hasPlacement && empty($requests) && !$hasPendingRequest): ?>
-                <!-- Fallback button if student has placement but no recorded submission -->
                 <button class="btn btn-primary btn-sm" onclick="openAddModal()">
                     <i class="fas fa-exchange-alt"></i> Ajukan Pindah Lokasi
                 </button>
             <?php endif; ?>
         </div>
 
-        <!-- Info Steps -->
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
-            <div
-                style="flex:1;min-width:180px;padding:14px;background:rgba(99,102,241,0.08);border-radius:var(--radius);border:1px solid rgba(99,102,241,0.15);">
-                <div style="font-size:.75rem;color:var(--primary-light);font-weight:600;margin-bottom:4px;">① Ajukan
+        <!-- Alur Pengajuan -->
+        <div style="margin-bottom:20px;padding:14px 16px;background:var(--bg-input);border-radius:var(--radius-sm);border:1px solid var(--border);">
+            <p style="font-size:.78rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">Alur Pengajuan</p>
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="width:24px;height:24px;border-radius:50%;background:var(--primary);color:white;font-size:.72rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">1</span>
+                    <span style="font-size:.85rem;color:var(--text);">Isi data &amp; upload berkas</span>
                 </div>
-                <div style="font-size:.82rem;color:var(--text-secondary);">Isi data perusahaan, lokasi peta & upload
-                    berkas</div>
-            </div>
-            <div
-                style="flex:1;min-width:180px;padding:14px;background:rgba(245,158,11,0.08);border-radius:var(--radius);border:1px solid rgba(245,158,11,0.15);">
-                <div style="font-size:.75rem;color:var(--warning);font-weight:600;margin-bottom:4px;">② Verifikasi</div>
-                <div style="font-size:.82rem;color:var(--text-secondary);">Pembina memeriksa berkas perusahaan
+                <span style="color:var(--border-light);padding:0 4px;">→</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="width:24px;height:24px;border-radius:50%;background:var(--warning);color:#1a1a1a;font-size:.72rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">2</span>
+                    <span style="font-size:.85rem;color:var(--text);">Pembina verifikasi</span>
                 </div>
-            </div>
-            <div
-                style="flex:1;min-width:180px;padding:14px;background:rgba(16,185,129,0.08);border-radius:var(--radius);border:1px solid rgba(16,185,129,0.15);">
-                <div style="font-size:.75rem;color:var(--success-light);font-weight:600;margin-bottom:4px;">③ Hasil
+                <span style="color:var(--border-light);padding:0 4px;">→</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="width:24px;height:24px;border-radius:50%;background:var(--success);color:white;font-size:.72rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">3</span>
+                    <span style="font-size:.85rem;color:var(--text);">Disetujui → penempatan aktif</span>
                 </div>
-                <div style="font-size:.82rem;color:var(--text-secondary);">Disetujui : Sistem otomatis mendaftarkan
-                    penempatan PKL dan lokasi presensi.</div>
             </div>
         </div>
 
@@ -225,121 +220,122 @@ foreach ($requests as $r) {
             <div class="empty-state">
                 <i class="fas fa-file-alt"></i>
                 <h3>Belum ada pengajuan</h3>
-                <p>Ajukan tempat PKL yang ingin Anda tuju dengan melengkapi data perusahaan, lokasi di peta, dan berkas yang
-                    diperlukan.</p>
+                <p>Ajukan tempat PKL dengan melengkapi data perusahaan, lokasi, dan berkas yang diperlukan.</p>
             </div>
         <?php else: ?>
-            <div class="jurnal-list">
-                <?php foreach ($requests as $r): ?>
-                    <div class="jurnal-item animate-item"
-                        style="<?= $r['status'] === 'disetujui' ? 'border-left:3px solid var(--success);' : ($r['status'] === 'ditolak' ? 'border-left:3px solid var(--danger);' : ($r['status'] === 'revisi' ? 'border-left:3px solid var(--warning);' : 'border-left:3px solid var(--primary);')) ?>">
-                        <div class="jurnal-date" style="min-width:60px;">
-                            <?php
-                            $iconMap = ['pending' => 'fas fa-clock', 'disetujui' => 'fas fa-check-circle', 'ditolak' => 'fas fa-times-circle', 'revisi' => 'fas fa-redo'];
-                            $colorMap = ['pending' => 'var(--primary-light)', 'disetujui' => 'var(--success-light)', 'ditolak' => 'var(--danger-light)', 'revisi' => 'var(--warning)'];
-                            ?>
-                            <i class="<?= $iconMap[$r['status']] ?>"
-                                style="font-size:1.5rem;color:<?= $colorMap[$r['status']] ?>;"></i>
-                        </div>
-                        <div class="jurnal-content" style="flex:1;">
-                            <h4 style="margin-bottom:6px;">
-                                <i class="fas fa-building"
-                                    style="margin-right:6px;color:var(--text-muted);font-size:.85rem;"></i>
-                                <?= htmlspecialchars($r['nama_perusahaan']) ?>
-                            </h4>
-                            <p style="font-size:.82rem;color:var(--text-secondary);margin-bottom:6px;">
-                                <i class="fas fa-map-marker-alt" style="margin-right:4px;"></i>
-                                <?= htmlspecialchars($r['alamat_perusahaan']) ?>
-                            </p>
-                            <?php if ($r['latitude'] && $r['longitude']): ?>
-                                <p style="font-size:.75rem;color:var(--primary-light);margin-bottom:4px;">
-                                    <i class="fas fa-crosshairs" style="margin-right:4px;"></i>
-                                    Lokasi: <?= $r['latitude'] ?>, <?= $r['longitude'] ?> (radius 50m)
-                                </p>
-                            <?php endif; ?>
-                            <?php if ($r['bidang_usaha']): ?>
-                                <p style="font-size:.8rem;color:var(--text-muted);">
-                                    <i class="fas fa-briefcase" style="margin-right:4px;"></i>
-                                    <?= htmlspecialchars($r['bidang_usaha']) ?>
-                                </p>
-                            <?php endif; ?>
-                            <p style="font-size:.8rem;color:var(--text-muted);margin-top:4px;">
-                                <i class="fas fa-calendar" style="margin-right:4px;"></i>
-                                <?= formatTanggal($r['tanggal_mulai']) ?> — <?= formatTanggal($r['tanggal_selesai']) ?>
-                            </p>
-
-                            <div style="margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                                <?php $bc = match ($r['status']) { 'disetujui' => 'badge-success', 'ditolak' => 'badge-danger', 'revisi' => 'badge-warning', default => 'badge-info'}; ?>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <?php foreach ($requests as $r):
+                    $statusColor = match($r['status']) {
+                        'disetujui' => 'var(--success)',
+                        'ditolak'   => 'var(--danger)',
+                        'revisi'    => 'var(--warning)',
+                        'mutasi'    => 'var(--text-muted)',
+                        default     => 'var(--primary)',
+                    };
+                    $bc = match($r['status']) {
+                        'disetujui' => 'badge-success',
+                        'ditolak'   => 'badge-danger',
+                        'revisi'    => 'badge-warning',
+                        'mutasi'    => 'badge-secondary',
+                        default     => 'badge-info'
+                    };
+                ?>
+                    <div class="animate-item" style="border:1px solid var(--border);border-left:4px solid <?= $statusColor ?>;border-radius:var(--radius-sm);padding:14px 18px; <?= $r['status'] === 'mutasi' ? 'opacity:0.65;' : '' ?>">
+                        <!-- Header: nama + badge + tombol -->
+                        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+                            <div>
+                                <?php 
+                                    $namaLower = strtolower($r['nama_perusahaan']);
+                                    $logoFile = null;
+                                    if (str_contains($namaLower, 'pindad')) $logoFile = 'pindad.png';
+                                    elseif (str_contains($namaLower, 'chang shin')) $logoFile = 'chang_shin.png';
+                                    elseif (str_contains($namaLower, 'mattel')) $logoFile = 'mattel.png';
+                                    elseif (str_contains($namaLower, 'mayora')) $logoFile = 'mayora.png';
+                                ?>
+                                <div style="font-size:.95rem;font-weight:700;color:var(--text-heading);margin-bottom:3px;display:flex;align-items:center;gap:6px;">
+                                    <?php if ($logoFile): ?>
+                                        <img src="<?= BASE_URL ?>/assets/img/logoperusahaan/<?= $logoFile ?>" alt="Logo" style="width:16px;height:16px;object-fit:contain;">
+                                    <?php else: ?>
+                                        <i class="fas fa-building" style="color:var(--text-muted);"></i>
+                                    <?php endif; ?>
+                                    <?= htmlspecialchars($r['nama_perusahaan']) ?>
+                                </div>
+                                <div style="font-size:.82rem;color:var(--text-secondary);">
+                                    <i class="fas fa-map-marker-alt" style="margin-right:4px;"></i><?= htmlspecialchars($r['alamat_perusahaan']) ?>
+                                </div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;">
                                 <span class="badge <?= $bc ?>"><?= ucfirst($r['status']) ?></span>
+                                <?php if (in_array($r['status'], ['pending', 'revisi'])): ?>
+                                    <button class="btn btn-outline btn-sm" title="Edit" onclick='editPengajuan(<?= json_encode($r) ?>)'>
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <form method="POST" style="display:inline;" onsubmit="return confirmAction('Hapus pengajuan ini?')">
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="pengajuan_id" value="<?= $r['id'] ?>">
+                                        <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                <?php endif; ?>
+                                <?php if ($r['status'] === 'disetujui' && $hasPlacement && !$hasPendingRequest): ?>
+                                    <button class="btn btn-primary btn-sm" onclick="openAddModal()">
+                                        <i class="fas fa-exchange-alt"></i> Pindah Lokasi
+                                    </button>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+
+                        <!-- Detail baris -->
+                        <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--text-secondary);margin-bottom:8px;">
+                            <?php if ($r['bidang_usaha']): ?>
+                                <span><i class="fas fa-briefcase" style="margin-right:4px;"></i><?= htmlspecialchars($r['bidang_usaha']) ?></span>
+                            <?php endif; ?>
+                            <span><i class="fas fa-calendar" style="margin-right:4px;"></i><?= formatTanggal($r['tanggal_mulai']) ?> — <?= formatTanggal($r['tanggal_selesai']) ?></span>
+                            <?php if ($r['latitude'] && $r['longitude']): ?>
+                                <span style="color:var(--primary);"><i class="fas fa-crosshairs" style="margin-right:4px;"></i>Lokasi tercatat</span>
+                            <?php endif; ?>
+                            <span style="color:var(--text-muted);"><i class="fas fa-clock" style="margin-right:4px;"></i>Diajukan: <?= formatTanggal($r['created_at']) ?></span>
+                        </div>
+
+                        <!-- Berkas -->
+                        <?php if ($r['surat_permohonan'] || $r['surat_balasan'] || $r['dokumen_pendukung']): ?>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
                                 <?php if ($r['surat_permohonan']): ?>
-                                    <a href="<?= BASE_URL ?>/assets/uploads/<?= $r['surat_permohonan'] ?>" target="_blank"
-                                        class="badge badge-primary" style="text-decoration:none;"><i class="fas fa-file-pdf"></i>
-                                        Surat Permohonan</a>
+                                    <a href="<?= BASE_URL ?>/assets/uploads/<?= $r['surat_permohonan'] ?>" target="_blank" class="badge badge-primary" style="text-decoration:none;">
+                                        <i class="fas fa-file-pdf"></i> Surat Permohonan
+                                    </a>
                                 <?php endif; ?>
                                 <?php if ($r['surat_balasan']): ?>
-                                    <a href="<?= BASE_URL ?>/assets/uploads/<?= $r['surat_balasan'] ?>" target="_blank"
-                                        class="badge badge-primary" style="text-decoration:none;"><i class="fas fa-file-pdf"></i>
-                                        Surat Balasan</a>
+                                    <a href="<?= BASE_URL ?>/assets/uploads/<?= $r['surat_balasan'] ?>" target="_blank" class="badge badge-primary" style="text-decoration:none;">
+                                        <i class="fas fa-file-pdf"></i> Surat Balasan
+                                    </a>
                                 <?php endif; ?>
                                 <?php if ($r['dokumen_pendukung']): ?>
-                                    <a href="<?= BASE_URL ?>/assets/uploads/<?= $r['dokumen_pendukung'] ?>" target="_blank"
-                                        class="badge badge-primary" style="text-decoration:none;"><i class="fas fa-paperclip"></i>
-                                        Dokumen</a>
+                                    <a href="<?= BASE_URL ?>/assets/uploads/<?= $r['dokumen_pendukung'] ?>" target="_blank" class="badge badge-primary" style="text-decoration:none;">
+                                        <i class="fas fa-paperclip"></i> Dokumen Pendukung
+                                    </a>
                                 <?php endif; ?>
                             </div>
+                        <?php endif; ?>
 
-                            <?php if ($r['reviewer_name'] && $r['status'] !== 'pending'): ?>
-                                <div style="margin-top:8px;font-size:.8rem;color:var(--text-secondary);">
-                                    <i class="fas fa-user-check"
-                                        style="margin-right:4px;color:<?= $r['status'] === 'disetujui' ? 'var(--success)' : ($r['status'] === 'ditolak' ? 'var(--danger)' : 'var(--warning)') ?>;"></i>
-                                    <?= $r['status'] === 'disetujui' ? 'Disetujui' : ($r['status'] === 'ditolak' ? 'Ditolak' : 'Direview') ?>
-                                    oleh <strong><?= htmlspecialchars($r['reviewer_name']) ?></strong>
-                                    <?php if ($r['reviewed_at']): ?>
-                                        <span style="color:var(--text-muted);margin-left:4px;">·
-                                            <?= formatTanggal($r['reviewed_at']) ?></span>
-                                    <?php endif; ?>
-                                </div>
-                            <?php endif; ?>
-
-                            <?php if ($r['catatan_admin']): ?>
-                                <div
-                                    style="margin-top:12px;padding:10px 14px;background:var(--bg-input);border-radius:var(--radius-sm);font-size:.82rem;border-left:3px solid <?= $r['status'] === 'ditolak' ? 'var(--danger)' : 'var(--warning)' ?>;">
-                                    <strong
-                                        style="color:<?= $r['status'] === 'ditolak' ? 'var(--danger-light)' : 'var(--warning)' ?>;">Catatan
-                                        Pembina:</strong><br>
-                                    <?= nl2br(htmlspecialchars($r['catatan_admin'])) ?>
-                                    <?php if ($r['reviewer_name']): ?>
-                                        <div style="margin-top:6px;font-size:.75rem;color:var(--text-muted);">—
-                                            <?= htmlspecialchars($r['reviewer_name']) ?>,
-                                            <?= $r['reviewed_at'] ? formatTanggal($r['reviewed_at']) : '' ?>
-                                        </div>
-                                    <?php endif; ?>
-                                </div>
-                            <?php endif; ?>
-
-                            <div style="font-size:.72rem;color:var(--text-muted);margin-top:8px;">Diajukan:
-                                <?= formatTanggal($r['created_at']) ?>
+                        <!-- Reviewer -->
+                        <?php if ($r['reviewer_name'] && $r['status'] !== 'pending'): ?>
+                            <div style="font-size:.8rem;color:var(--text-secondary);">
+                                <i class="fas fa-user-check" style="margin-right:4px;color:<?= $statusColor ?>;"></i>
+                                <?= match($r['status']) { 'disetujui' => 'Disetujui', 'mutasi' => 'Disetujui (Mutasi)', 'ditolak' => 'Ditolak', default => 'Direview' } ?>
+                                oleh <strong><?= htmlspecialchars($r['reviewer_name']) ?></strong>
+                                <?php if ($r['reviewed_at']): ?>
+                                    <span style="color:var(--text-muted);"> · <?= formatTanggal($r['reviewed_at']) ?></span>
+                                <?php endif; ?>
                             </div>
-                        </div>
-                        <div class="jurnal-actions">
-                            <?php if ($r['status'] === 'disetujui' && $hasPlacement && !$hasPendingRequest): ?>
-                                <button class="btn btn-primary btn-sm" onclick="openAddModal()">
-                                    <i class="fas fa-exchange-alt"></i> Pindah Lokasi
-                                </button>
-                            <?php endif; ?>
+                        <?php endif; ?>
 
-                            <?php if (in_array($r['status'], ['pending', 'revisi'])): ?>
-                                <button class="btn btn-outline btn-sm" title="Edit" onclick='editPengajuan(<?= json_encode($r) ?>)'>
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <form method="POST" style="display:inline;" onsubmit="return confirmAction('Hapus pengajuan ini?')">
-                                    <input type="hidden" name="action" value="delete">
-                                    <input type="hidden" name="pengajuan_id" value="<?= $r['id'] ?>">
-                                    <button type="submit" class="btn btn-danger btn-sm" title="Hapus"><i
-                                            class="fas fa-trash"></i></button>
-                                </form>
-                            <?php endif; ?>
-                        </div>
+                        <!-- Catatan admin -->
+                        <?php if ($r['catatan_admin']): ?>
+                            <div style="margin-top:8px;padding:10px 12px;background:var(--bg-input);border-radius:var(--radius-sm);border-left:3px solid <?= $r['status'] === 'ditolak' ? 'var(--danger)' : 'var(--warning)' ?>;font-size:.82rem;">
+                                <strong style="color:<?= $r['status'] === 'ditolak' ? 'var(--danger)' : 'var(--warning)' ?>;">Catatan Pembina:</strong><br>
+                                <?= nl2br(htmlspecialchars($r['catatan_admin'])) ?>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
             </div>
@@ -351,8 +347,7 @@ foreach ($requests as $r) {
 <div class="modal-overlay" id="addPengajuanModal">
     <div class="modal" style="max-width:700px;">
         <div class="modal-header">
-            <h3 class="modal-title"><i class="fas fa-file-signature"
-                    style="margin-right:8px;color:var(--primary-light);"></i>Ajukan Penempatan PKL</h3>
+            <h3 class="modal-title"><i class="fas fa-file-signature" style="margin-right:8px;color:#94a3b8;"></i>Ajukan Penempatan PKL</h3>
             <button class="modal-close" onclick="closeModal('addPengajuanModal')">&times;</button>
         </div>
         <form method="POST" action="" enctype="multipart/form-data">
@@ -360,70 +355,59 @@ foreach ($requests as $r) {
             <input type="hidden" name="latitude" id="addLat" value="">
             <input type="hidden" name="longitude" id="addLng" value="">
             <div class="modal-body" style="max-height:70vh;overflow-y:auto;">
-                <h4
-                    style="font-size:.85rem;color:var(--primary-light);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
-                    <i class="fas fa-building" style="margin-right:6px;"></i>Data Perusahaan/Instansi
-                </h4>
+
+                <p style="font-size:.78rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                    <i class="fas fa-building" style="margin-right:6px;"></i>Data Perusahaan / Instansi
+                </p>
                 <div class="form-group" style="position:relative;">
-                    <label class="form-label">Nama Perusahaan/Instansi * <span
-                            style="color:var(--info); font-size:0.75rem; font-weight:normal; margin-left:8px;"></span></label>
+                    <label class="form-label">Nama Perusahaan/Instansi *</label>
                     <input type="text" name="nama_perusahaan" id="addNamaPerusahaan" class="form-control"
-                        placeholder="Ketik 'pindad', 'len', atau nama perusahaan lain..." autocomplete="off"
+                        placeholder="Ketik nama perusahaan..." autocomplete="off"
                         onkeyup="searchCompany(this.value)" onfocus="searchCompany(this.value)" required>
                     <div id="autocompleteResults"
-                        style="display:none; position:absolute; z-index:1000; background:var(--bg-card); width:100%; border:1px solid var(--border); border-radius:4px; max-height:220px; overflow-y:auto; box-shadow:0 10px 25px rgba(0,0,0,0.3); margin-top:4px;">
+                        style="display:none;position:absolute;z-index:1000;background:var(--bg-card);width:100%;border:1px solid var(--border);border-radius:var(--radius-sm);max-height:220px;overflow-y:auto;margin-top:2px;">
                     </div>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Alamat Lengkap *</label>
-                    <textarea name="alamat_perusahaan" id="addAlamat" class="form-control" rows="2"
-                        placeholder="Alamat lengkap perusahaan" required></textarea>
+                    <textarea name="alamat_perusahaan" id="addAlamat" class="form-control" rows="2" placeholder="Alamat lengkap perusahaan" required></textarea>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label class="form-label">Bidang Usaha</label>
-                        <input type="text" name="bidang_usaha" class="form-control"
-                            placeholder="Contoh: Teknologi Informasi">
+                        <input type="text" name="bidang_usaha" class="form-control" placeholder="Contoh: Teknologi Informasi">
                     </div>
                     <div class="form-group">
                         <label class="form-label">Nama Pimpinan</label>
-                        <input type="text" name="nama_pimpinan" class="form-control"
-                            placeholder="Nama direktur/pimpinan">
+                        <input type="text" name="nama_pimpinan" class="form-control" placeholder="Direktur/pimpinan">
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label class="form-label">No. Telepon Perusahaan</label>
-                        <input type="text" name="no_telp_perusahaan" id="addTelp" class="form-control"
-                            placeholder="021-xxxxxxx">
+                        <input type="text" name="no_telp_perusahaan" id="addTelp" class="form-control" placeholder="021-xxxxxxx">
                     </div>
                     <div class="form-group">
                         <label class="form-label">Email Perusahaan</label>
-                        <input type="email" name="email_perusahaan" class="form-control"
-                            placeholder="hrd@perusahaan.com">
+                        <input type="email" name="email_perusahaan" class="form-control" placeholder="hrd@perusahaan.com">
                     </div>
                 </div>
 
-                <h4
-                    style="font-size:.85rem;color:var(--success-light);margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                <p style="font-size:.78rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em;margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
                     <i class="fas fa-map-marker-alt" style="margin-right:6px;"></i>Lokasi PKL (untuk presensi)
-                </h4>
-                <p style="font-size:.8rem;color:var(--text-muted);margin-bottom:10px;">
-                    <i class="fas fa-info-circle" style="margin-right:4px;color:var(--info);"></i>
-                    Klik peta untuk menentukan lokasi perusahaan. Titik ini akan menjadi pusat radius absensi (50m).
                 </p>
-                <div id="addMap"
-                    style="height:250px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border);margin-bottom:8px;">
-                </div>
+                <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;">
+                    <i class="fas fa-info-circle" style="margin-right:4px;color:var(--info);"></i>
+                    Klik peta untuk menentukan lokasi. Titik ini menjadi pusat radius absensi 50m.
+                </p>
+                <div id="addMap" style="height:250px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border);margin-bottom:8px;"></div>
                 <div id="addMapInfo" style="font-size:.8rem;color:var(--text-muted);margin-bottom:12px;">
-                    <i class="fas fa-crosshairs" style="margin-right:4px;"></i> Belum dipilih — klik peta untuk set
-                    lokasi
+                    <i class="fas fa-crosshairs" style="margin-right:4px;"></i> Belum dipilih — klik peta untuk set lokasi
                 </div>
 
-                <h4
-                    style="font-size:.85rem;color:var(--accent);margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                <p style="font-size:.78rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em;margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
                     <i class="fas fa-calendar-alt" style="margin-right:6px;"></i>Periode PKL
-                </h4>
+                </p>
                 <div class="form-row">
                     <div class="form-group">
                         <label class="form-label">Tanggal Mulai *</label>
@@ -435,34 +419,28 @@ foreach ($requests as $r) {
                     </div>
                 </div>
 
-                <h4
-                    style="font-size:.85rem;color:var(--warning);margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                <p style="font-size:.78rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em;margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
                     <i class="fas fa-paperclip" style="margin-right:6px;"></i>Upload Berkas
-                </h4>
+                </p>
                 <div class="form-group">
                     <label class="form-label">Surat Permohonan PKL</label>
-                    <input type="file" name="surat_permohonan" class="form-control"
-                        accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                    <input type="file" name="surat_permohonan" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
                     <small style="color:var(--text-muted);font-size:.75rem;">PDF, JPG, PNG, DOC (max 5MB)</small>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Surat Balasan Perusahaan</label>
-                    <input type="file" name="surat_balasan" class="form-control"
-                        accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                    <input type="file" name="surat_balasan" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
                     <small style="color:var(--text-muted);font-size:.75rem;">Upload jika sudah ada surat balasan</small>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Dokumen Pendukung Lainnya</label>
-                    <input type="file" name="dokumen_pendukung" class="form-control"
-                        accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
-                    <small style="color:var(--text-muted);font-size:.75rem;">Profil perusahaan, MoU, dll
-                        (opsional)</small>
+                    <input type="file" name="dokumen_pendukung" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                    <small style="color:var(--text-muted);font-size:.75rem;">Profil perusahaan, MoU, dll (opsional)</small>
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline" onclick="closeModal('addPengajuanModal')">Batal</button>
-                <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Kirim
-                    Pengajuan</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Kirim Pengajuan</button>
             </div>
         </form>
     </div>
@@ -472,8 +450,7 @@ foreach ($requests as $r) {
 <div class="modal-overlay" id="editPengajuanModal">
     <div class="modal" style="max-width:700px;">
         <div class="modal-header">
-            <h3 class="modal-title"><i class="fas fa-edit" style="margin-right:8px;color:var(--warning);"></i>Edit
-                Pengajuan</h3>
+            <h3 class="modal-title"><i class="fas fa-edit" style="margin-right:8px;color:#94a3b8;"></i>Edit Pengajuan</h3>
             <button class="modal-close" onclick="closeModal('editPengajuanModal')">&times;</button>
         </div>
         <form method="POST" action="" enctype="multipart/form-data">
@@ -485,18 +462,16 @@ foreach ($requests as $r) {
             <input type="hidden" name="existing_surat_balasan" id="editExSuratBalasan">
             <input type="hidden" name="existing_dokumen_pendukung" id="editExDokPendukung">
             <div class="modal-body" style="max-height:70vh;overflow-y:auto;">
-                <h4
-                    style="font-size:.85rem;color:var(--primary-light);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
-                    <i class="fas fa-building" style="margin-right:6px;"></i>Data Perusahaan/Instansi
-                </h4>
+                <p style="font-size:.78rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                    <i class="fas fa-building" style="margin-right:6px;"></i>Data Perusahaan / Instansi
+                </p>
                 <div class="form-group">
                     <label class="form-label">Nama Perusahaan/Instansi *</label>
                     <input type="text" name="nama_perusahaan" id="editNamaPerusahaan" class="form-control" required>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Alamat Lengkap *</label>
-                    <textarea name="alamat_perusahaan" id="editAlamat" class="form-control" rows="2"
-                        required></textarea>
+                    <textarea name="alamat_perusahaan" id="editAlamat" class="form-control" rows="2" required></textarea>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
@@ -519,21 +494,17 @@ foreach ($requests as $r) {
                     </div>
                 </div>
 
-                <h4
-                    style="font-size:.85rem;color:var(--success-light);margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                <p style="font-size:.78rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em;margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
                     <i class="fas fa-map-marker-alt" style="margin-right:6px;"></i>Lokasi PKL
-                </h4>
-                <div id="editMap"
-                    style="height:250px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border);margin-bottom:8px;">
-                </div>
+                </p>
+                <div id="editMap" style="height:250px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border);margin-bottom:8px;"></div>
                 <div id="editMapInfo" style="font-size:.8rem;color:var(--text-muted);margin-bottom:12px;">
                     <i class="fas fa-crosshairs" style="margin-right:4px;"></i> Klik peta untuk mengubah lokasi
                 </div>
 
-                <h4
-                    style="font-size:.85rem;color:var(--accent);margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                <p style="font-size:.78rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em;margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
                     <i class="fas fa-calendar-alt" style="margin-right:6px;"></i>Periode PKL
-                </h4>
+                </p>
                 <div class="form-row">
                     <div class="form-group">
                         <label class="form-label">Tanggal Mulai *</label>
@@ -545,25 +516,21 @@ foreach ($requests as $r) {
                     </div>
                 </div>
 
-                <h4
-                    style="font-size:.85rem;color:var(--warning);margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+                <p style="font-size:.78rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em;margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
                     <i class="fas fa-paperclip" style="margin-right:6px;"></i>Ganti Berkas (opsional)
-                </h4>
+                </p>
                 <div id="editFileInfo" style="margin-bottom:12px;"></div>
                 <div class="form-group">
                     <label class="form-label">Surat Permohonan PKL</label>
-                    <input type="file" name="surat_permohonan" class="form-control"
-                        accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                    <input type="file" name="surat_permohonan" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Surat Balasan Perusahaan</label>
-                    <input type="file" name="surat_balasan" class="form-control"
-                        accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                    <input type="file" name="surat_balasan" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Dokumen Pendukung</label>
-                    <input type="file" name="dokumen_pendukung" class="form-control"
-                        accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                    <input type="file" name="dokumen_pendukung" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
                 </div>
             </div>
             <div class="modal-footer">
@@ -759,12 +726,26 @@ foreach ($requests as $r) {
         if (matches.length > 0) {
             let html = '';
             matches.forEach(m => {
-                html += `<div style="padding:10px 12px; border-bottom:1px solid var(--border); cursor:pointer; transition:all 0.2s;" 
+                const namaLower = m.data.nama_perusahaan.toLowerCase();
+                let logoFile = null;
+                if (namaLower.includes('pindad')) logoFile = 'pindad.png';
+                else if (namaLower.includes('chang shin')) logoFile = 'chang_shin.png';
+                else if (namaLower.includes('mattel')) logoFile = 'mattel.png';
+                else if (namaLower.includes('mayora')) logoFile = 'mayora.png';
+
+                const iconHtml = logoFile 
+                    ? `<img src="<?= BASE_URL ?>/assets/img/logoperusahaan/${logoFile}" style="width:24px;height:24px;object-fit:contain;background:white;border-radius:4px;padding:2px;flex-shrink:0;">` 
+                    : `<i class="fas fa-building" style="font-size:1.1rem;width:24px;text-align:center;flex-shrink:0;opacity:0.8;"></i>`;
+
+                html += `<div style="padding:10px 12px; border-bottom:1px solid var(--border); cursor:pointer; transition:all 0.2s; display:flex; align-items:center; gap:12px;" 
                               onmouseover="this.style.background='var(--primary)'; this.style.color='white';" 
                               onmouseout="this.style.background='transparent'; this.style.color='';"
                               onclick="selectCompany(${m.index})">
-                            <div style="font-weight:600; font-size:.9rem;">${m.data.nama_perusahaan}</div>
-                            <div style="font-size:.75rem; opacity:0.8;">${m.data.alamat.substring(0, 60)}...</div>
+                            ${iconHtml}
+                            <div style="flex:1;min-width:0;">
+                                <div style="font-weight:600; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.data.nama_perusahaan}</div>
+                                <div style="font-size:.73rem; opacity:0.8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.data.alamat}</div>
+                            </div>
                          </div>`;
             });
             resultsDiv.innerHTML = html;

@@ -95,8 +95,8 @@ markNotifikasiRead($_SESSION['user_id'], 'jam_kerja');
                         <!-- Jam Masuk -->
                         <div style="text-align:center;flex:1;">
                             <div
-                                style="width:48px;height:48px;margin:0 auto 10px;background:rgba(16,185,129,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;">
-                                <i class="fas fa-sign-in-alt" style="color:var(--success);font-size:1.1rem;"></i>
+                                style="width:48px;height:48px;margin:0 auto 10px;background:transparent;border:1.5px solid #cbd5e1;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                                <i class="fas fa-sign-in-alt" style="color:#94a3b8;font-size:1.1rem;"></i>
                             </div>
                             <div
                                 style="font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:600;margin-bottom:4px;">
@@ -112,8 +112,8 @@ markNotifikasiRead($_SESSION['user_id'], 'jam_kerja');
                         <!-- Jam Pulang -->
                         <div style="text-align:center;flex:1;">
                             <div
-                                style="width:48px;height:48px;margin:0 auto 10px;background:rgba(239,68,68,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;">
-                                <i class="fas fa-sign-out-alt" style="color:var(--danger);font-size:1.1rem;"></i>
+                                style="width:48px;height:48px;margin:0 auto 10px;background:transparent;border:1.5px solid #cbd5e1;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                                <i class="fas fa-sign-out-alt" style="color:#94a3b8;font-size:1.1rem;"></i>
                             </div>
                             <div
                                 style="font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:600;margin-bottom:4px;">
@@ -128,8 +128,8 @@ markNotifikasiRead($_SESSION['user_id'], 'jam_kerja');
                 <!-- Empty State -->
                 <div style="padding:40px 24px;text-align:center;">
                     <div
-                        style="width:64px;height:64px;margin:0 auto 16px;background:rgba(245,158,11,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;">
-                        <i class="fas fa-clock" style="font-size:1.6rem;color:var(--warning);"></i>
+                        style="width:64px;height:64px;margin:0 auto 16px;background:transparent;border:1.5px solid #cbd5e1;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                        <i class="fas fa-clock" style="font-size:1.6rem;color:#94a3b8;"></i>
                     </div>
                     <h3 style="font-size:1rem;font-weight:700;color:var(--text-heading);margin-bottom:6px;">Belum Ada Jadwal
                         Aktif</h3>
@@ -142,13 +142,13 @@ markNotifikasiRead($_SESSION['user_id'], 'jam_kerja');
 
         <div class="card animate-item" style="height:100%;">
             <div class="card-header">
-                <h3 class="card-title"><i class="fas fa-edit" style="margin-right:8px;color:var(--primary);"></i>Ajukan
+                <h3 class="card-title"><i class="fas fa-edit" style="margin-right:8px;color:#94a3b8;"></i>Ajukan
                     Perubahan Jam Kerja</h3>
             </div>
             <?php if ($pendingSchedule): ?>
                 <div class="card-body">
                     <div class="alert alert-info" style="display:flex;align-items:center;margin:0;">
-                        <i class="fas fa-hourglass-half fa-2x" style="margin-right:16px;color:var(--info);"></i>
+                        <i class="fas fa-hourglass-half fa-2x" style="margin-right:16px;color:#94a3b8;"></i>
                         <div>
                             <strong>Pengajuan sedang diproses</strong>
                             <div style="font-size:.82rem;color:var(--text-secondary);margin-top:4px;">
@@ -219,12 +219,12 @@ markNotifikasiRead($_SESSION['user_id'], 'jam_kerja');
                         </div>
                         <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
                             <div style="display:flex;align-items:center;gap:6px;font-size:.88rem;">
-                                <i class="fas fa-sign-in-alt" style="color:var(--success);"></i>
+                                <i class="fas fa-sign-in-alt" style="color:#94a3b8;"></i>
                                 <span style="color:var(--text-secondary);">Masuk:</span>
                                 <strong><?= formatJam($h['jam_masuk']) ?></strong>
                             </div>
                             <div style="display:flex;align-items:center;gap:6px;font-size:.88rem;">
-                                <i class="fas fa-sign-out-alt" style="color:var(--danger);"></i>
+                                <i class="fas fa-sign-out-alt" style="color:#94a3b8;"></i>
                                 <span style="color:var(--text-secondary);">Pulang:</span>
                                 <strong><?= formatJam($h['jam_pulang']) ?></strong>
                             </div>
@@ -232,7 +232,7 @@ markNotifikasiRead($_SESSION['user_id'], 'jam_kerja');
                         <?php if (!empty($h['catatan_admin'])): ?>
                             <div
                                 style="margin-top:10px;padding:8px 12px;background:var(--bg-input);border-radius:6px;font-size:.8rem;color:var(--text-secondary);">
-                                <i class="fas fa-comment-dots" style="margin-right:6px;color:var(--info);"></i>
+                                <i class="fas fa-comment-dots" style="margin-right:6px;color:#94a3b8;"></i>
                                 <?= htmlspecialchars($h['catatan_admin']) ?>
                             </div>
                         <?php endif; ?>

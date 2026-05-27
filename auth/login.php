@@ -59,85 +59,78 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/tailwind.css">
 </head>
 
 <body>
-    <div class="login-split">
+    <div class="flex flex-col md:flex-row min-h-screen">
         <!-- Left: Form -->
-        <div class="login-left">
-            <div class="login-left-inner">
-                <div>
-                    <img src="<?= BASE_URL ?>/assets/img/logoELINA.svg" alt="Logo" class="brand-logo"
-                        style="height:150px;width:auto;">
+        <div class="flex-1 flex items-center justify-center p-8 md:p-10 bg-white">
+            <div class="w-full max-w-[400px]">
+                <div class="flex justify-center md:justify-start mb-6">
+                    <img src="<?= BASE_URL ?>/assets/img/logoELINA.svg" alt="Logo" class="brand-logo h-[150px] w-auto">
                 </div>
-                <h1 style="font-size:1.8rem;font-weight:800;color:#0f172a;margin-bottom:6px;">Selamat Datang</h1>
-                <p style="color:#64748b;font-size:.9rem;margin-bottom:32px;">Masuk ke akun siswa untuk memulai</p>
+                <h1 class="text-[1.8rem] font-extrabold text-[#0f172a] mb-1.5 text-center md:text-left">Selamat Datang</h1>
+                <p class="text-[#64748b] text-[0.9rem] mb-8 text-center md:text-left">Masuk ke akun siswa untuk memulai</p>
 
                 <?php if ($error): ?>
-                    <div class="alert alert-danger" style="margin-bottom:20px;border-radius:12px;">
-                        <span><i class="fas fa-exclamation-circle"></i>
-                            <?= $error ?>
-                        </span>
+                    <div class="p-4 mb-5 text-sm text-red-800 rounded-xl bg-red-50 border border-red-200 flex items-center gap-3">
+                        <i class="fas fa-exclamation-circle text-base"></i>
+                        <span><?= $error ?></span>
                     </div>
                 <?php endif; ?>
 
                 <form method="POST" action="" id="loginForm">
-                    <div class="form-group" style="margin-bottom:20px;">
-                        <label class="form-label" style="font-weight:600;color:#334155;font-size:.85rem;">NISN</label>
-                        <div style="position:relative;">
-                            <i class="fas fa-id-card"
-                                style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:0.9rem;"></i>
-                            <input type="text" name="nisn" class="form-control"
-                                style="padding-left:42px;height:48px;border-radius:12px;border:1.5px solid #e2e8f0;background:#f8fafc;font-size:.9rem;"
+                    <div class="mb-5">
+                        <label class="block text-[0.82rem] font-semibold text-[#334155] mb-2 tracking-[0.02em]">NISN</label>
+                        <div class="relative">
+                            <i class="fas fa-id-card absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94a3b8] text-[0.9rem]"></i>
+                            <input type="text" name="nisn" class="w-full pl-[42px] pr-4 h-12 rounded-xl border-[1.5px] border-[#e2e8f0] bg-[#f8fafc] text-[0.9rem] transition-all duration-300 outline-none focus:border-primary focus:bg-white focus:shadow-[0_0_0_3px_rgba(28,57,142,0.1)]"
                                 placeholder="Masukkan NISN" value="<?= htmlspecialchars($_POST['nisn'] ?? '') ?>"
                                 required autofocus id="loginNisn" pattern="\d*" inputmode="numeric"
                                 maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);">
                         </div>
                     </div>
 
-                    <div class="form-group" style="margin-bottom:24px;">
-                        <label class="form-label"
-                            style="font-weight:600;color:#334155;font-size:.85rem;">Password</label>
-                        <div style="position:relative;">
-                            <i class="fas fa-lock"
-                                style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:0.9rem;"></i>
-                            <input type="password" name="password" class="form-control"
-                                style="padding-left:42px;padding-right:44px;height:48px;border-radius:12px;border:1.5px solid #e2e8f0;background:#f8fafc;font-size:.9rem;"
+                    <div class="mb-6">
+                        <label class="block text-[0.82rem] font-semibold text-[#334155] mb-2 tracking-[0.02em]">Password</label>
+                        <div class="relative">
+                            <i class="fas fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94a3b8] text-[0.9rem]"></i>
+                            <input type="password" name="password" class="w-full pl-[42px] pr-[44px] h-12 rounded-xl border-[1.5px] border-[#e2e8f0] bg-[#f8fafc] text-[0.9rem] transition-all duration-300 outline-none focus:border-primary focus:bg-white focus:shadow-[0_0_0_3px_rgba(28,57,142,0.1)]"
                                 placeholder="Masukkan password" required id="loginPassword">
                             <button type="button" onclick="togglePasswordVisibility(this)"
-                                style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94a3b8;cursor:pointer;">
+                                class="absolute right-3.5 top-1/2 -translate-y-1/2 bg-none border-none text-[#94a3b8] cursor-pointer hover:text-primary transition-colors">
                                 <i class="fas fa-eye"></i>
                             </button>
                         </div>
                     </div>
 
-                    <button type="submit" class="btn btn-primary" id="loginBtn"
-                        style="width:100%;height:48px;border-radius:12px;font-size:.95rem;font-weight:600;gap:8px;box-shadow:0 4px 12px rgba(28,57,142,0.25);">
+                    <button type="submit" class="w-full h-12 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold text-[0.95rem] inline-flex items-center justify-center gap-2 transition-all duration-300 shadow-[0_4px_12px_rgba(28,57,142,0.25)] hover:-translate-y-[1px] active:translate-y-0" id="loginBtn">
                         <i class="fas fa-sign-in-alt"></i> Masuk
                     </button>
                 </form>
 
                 <!-- Tombol Login Google -->
-                <div style="margin-top: 15px; text-align: center;">
-                    <p style="font-size: .85rem; color: #64748b; margin-bottom: 12px; position: relative;">
-                        <span style="background: #fff; padding: 0 10px; position: relative; z-index: 1;">Atau masuk dengan</span>
-                        <span style="position: absolute; left: 0; top: 50%; width: 100%; height: 1px; background: #e2e8f0; z-index: 0;"></span>
+                <div class="mt-[15px] text-center">
+                    <p class="text-[0.85rem] text-[#64748b] mb-3 relative">
+                        <span class="bg-white px-2.5 relative z-10">Atau masuk dengan</span>
+                        <span class="absolute left-0 top-1/2 w-full h-[1px] bg-[#e2e8f0] z-0"></span>
                     </p>
                     <a href="<?= BASE_URL ?>/auth/google_login.php"
-                        style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 48px; border-radius: 12px; border: 1.5px solid #e2e8f0; background: #fff; font-size: .95rem; font-weight: 600; color: #334155; text-decoration: none; transition: background 0.2s;">
-                        <img src="https://www.google.com/favicon.ico" alt="Google" style="width: 20px; height: 20px;">
+                        class="flex items-center justify-center gap-2.5 w-full h-12 rounded-xl border-[1.5px] border-[#e2e8f0] bg-white text-[0.95rem] font-semibold text-[#334155] transition-all duration-200 hover:bg-[#f8fafc] hover:border-[#cbd5e1]">
+                        <img src="https://www.google.com/favicon.ico" alt="Google" class="w-5 h-5">
                         Google Workspace
                     </a>
                 </div>
 
-                <div style="text-align:center;margin-top:20px;font-size:.85rem;color:#64748b;">
+                <div class="text-center mt-5 text-[0.85rem] text-[#64748b]">
                     Belum punya akun? <a href="<?= BASE_URL ?>/auth/register.php"
-                        style="color:#1c398e;font-weight:600;text-decoration:none;">Daftar di sini</a>
+                        class="text-primary font-semibold hover:underline">Daftar di sini</a>
                 </div>
 
-                <div style="text-align:center;margin-top:20px;padding-top:16px;border-top:1px solid #e2e8f0;">
+                <div class="text-center mt-5 pt-4 border-t border-[#e2e8f0]">
                     <a href="<?= BASE_URL ?>/admin/login.php"
-                        style="font-size:.8rem;color:#94a3b8;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+                        class="text-[0.8rem] text-[#94a3b8] inline-flex items-center gap-1.5 hover:text-primary transition-colors">
                         <i class="fas fa-shield-alt"></i>Login sebagai Pembina
                     </a>
                 </div>
@@ -145,159 +138,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <!-- Right: Branding -->
-        <div class="login-right">
-            <div class="login-right-shapes">
-                <div class="lr-shape ls1"></div>
-                <div class="lr-shape ls2"></div>
-                <div class="lr-shape ls3"></div>
+        <div class="hidden md:flex flex-1 bg-primary items-center justify-center relative overflow-hidden">
+            <div class="absolute inset-0 z-10">
+                <div class="absolute rounded-full opacity-[0.12] blur-[60px] w-[300px] h-[300px] bg-white -top-[50px] -right-[50px] animate-float"></div>
+                <div class="absolute rounded-full opacity-[0.12] blur-[60px] w-[250px] h-[250px] bg-[#c4b5fd] -bottom-[40px] -left-[40px] animate-float-reverse"></div>
+                <div class="absolute rounded-full opacity-[0.12] blur-[60px] w-[200px] h-[200px] bg-white top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-float-slow"></div>
             </div>
-            <div class="login-right-content">
-                <h2 style="font-size:2.5rem;font-weight:800;color:white;margin-bottom:12px;line-height:1.2;">ELINA
-                </h2>
-                <div
-                    style="width: 60px; height: 4px; background: rgba(255,255,255,0.3); margin: 0 auto 24px; border-radius: 2px;">
-                </div>
-                <p
-                    style="font-size:1.1rem;color:rgba(255,255,255,0.9);line-height:1.6;max-width:360px;margin-bottom:40px;">
-                    Sistem informasi monitoring Praktik Kerja Industri SMKN 2 Garut untuk efisiensi dan transparansi
-                    kegiatan siswa.
+            <div class="relative z-20 text-center p-10 text-white flex flex-col items-center">
+                <h2 class="text-[2.5rem] font-extrabold text-white mb-3 leading-[1.2]">ELINA</h2>
+                <div class="w-[60px] h-1 bg-white/30 mb-6 rounded-[2px]"></div>
+                <p class="text-[1.1rem] text-white/90 leading-[1.6] max-w-[360px] mb-10">
+                    Sistem informasi monitoring Praktik Kerja Industri SMKN 2 Garut untuk efisiensi dan transparansi kegiatan siswa.
                 </p>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;max-width:400px;margin:0 auto;">
-                    <div
-                        style="text-align:center;padding:16px;background:rgba(255,255,255,0.1);border-radius:12px;backdrop-filter:blur(5px);">
-                        <i class="fas fa-map-marked-alt" style="font-size:1.5rem;color:white;margin-bottom:8px;"></i>
-                        <div style="font-size:.75rem;color:rgba(255,255,255,0.8);font-weight:500;">Presensi Lokasi</div>
+                <div class="grid grid-cols-3 gap-5 max-w-[400px]">
+                    <div class="text-center p-4 bg-white/10 rounded-xl backdrop-blur-[5px] transition-transform duration-300 hover:scale-105">
+                        <i class="fas fa-map-marked-alt text-[1.5rem] text-white mb-2"></i>
+                        <div class="text-[0.75rem] text-white/80 font-medium">Presensi Lokasi</div>
                     </div>
-                    <div
-                        style="text-align:center;padding:16px;background:rgba(255,255,255,0.1);border-radius:12px;backdrop-filter:blur(5px);">
-                        <i class="fas fa-book-open" style="font-size:1.5rem;color:white;margin-bottom:8px;"></i>
-                        <div style="font-size:.75rem;color:rgba(255,255,255,0.8);font-weight:500;">Jurnal Harian</div>
+                    <div class="text-center p-4 bg-white/10 rounded-xl backdrop-blur-[5px] transition-transform duration-300 hover:scale-105">
+                        <i class="fas fa-book-open text-[1.5rem] text-white mb-2"></i>
+                        <div class="text-[0.75rem] text-white/80 font-medium">Jurnal Harian</div>
                     </div>
-                    <div
-                        style="text-align:center;padding:16px;background:rgba(255,255,255,0.1);border-radius:12px;backdrop-filter:blur(5px);">
-                        <i class="fas fa-chart-line" style="font-size:1.5rem;color:white;margin-bottom:8px;"></i>
-                        <div style="font-size:.75rem;color:rgba(255,255,255,0.8);font-weight:500;">Laporan Aktivitas
-                        </div>
+                    <div class="text-center p-4 bg-white/10 rounded-xl backdrop-blur-[5px] transition-transform duration-300 hover:scale-105">
+                        <i class="fas fa-chart-line text-[1.5rem] text-white mb-2"></i>
+                        <div class="text-[0.75rem] text-white/80 font-medium">Laporan Aktivitas</div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
-    <style>
-        .login-split {
-            display: flex;
-            min-height: 100vh;
-        }
-
-        .login-left {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 40px;
-            background: #ffffff;
-        }
-
-        .login-left-inner {
-            width: 100%;
-            max-width: 400px;
-        }
-
-        .login-right {
-            flex: 1;
-            background: #1c398e;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .login-right-content {
-            position: relative;
-            z-index: 2;
-            text-align: center;
-            padding: 40px;
-        }
-
-        .login-right-shapes {
-            position: absolute;
-            inset: 0;
-            z-index: 1;
-        }
-
-        .lr-shape {
-            position: absolute;
-            border-radius: 50%;
-            opacity: 0.12;
-            filter: blur(60px);
-        }
-
-        .ls1 {
-            width: 300px;
-            height: 300px;
-            background: #fff;
-            top: -50px;
-            right: -50px;
-            animation: floatA 15s ease-in-out infinite alternate;
-        }
-
-        .ls2 {
-            width: 250px;
-            height: 250px;
-            background: #c4b5fd;
-            bottom: -40px;
-            left: -40px;
-            animation: floatA 18s ease-in-out infinite alternate-reverse;
-        }
-
-        .ls3 {
-            width: 200px;
-            height: 200px;
-            background: #fff;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            animation: floatA 20s ease-in-out infinite alternate;
-        }
-
-        @keyframes floatA {
-            0% {
-                transform: translate(0, 0) scale(1);
-            }
-
-            50% {
-                transform: translate(20px, -20px) scale(1.1);
-            }
-
-            100% {
-                transform: translate(-15px, 15px) scale(0.95);
-            }
-        }
-
-        .login-left .form-control:focus {
-            border-color: #1c398e !important;
-            box-shadow: 0 0 0 3px rgba(28, 57, 142, 0.1);
-            background: #fff !important;
-        }
-
-        @media (max-width: 768px) {
-            .login-split {
-                flex-direction: column;
-            }
-
-            .login-right {
-                display: none;
-            }
-
-            .login-left {
-                padding: 32px 24px;
-                min-height: 100vh;
-            }
-        }
-    </style>
 
     <script>
         function togglePasswordVisibility(btn) {

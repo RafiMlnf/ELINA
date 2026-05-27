@@ -60,6 +60,10 @@
 }
 
 /* ---- Reset & Base ---- */
+.preload, .preload * {
+    transition: none !important;
+}
+
 *,
 *::before,
 *::after {
@@ -747,7 +751,6 @@ select.form-control {
 
 .btn:hover {
     transform: translateY(-1px);
-    box-shadow: var(--shadow-sm);
 }
 
 .btn:active {
@@ -761,7 +764,6 @@ select.form-control {
 
 .btn-primary:hover {
     background: var(--primary-dark);
-    box-shadow: 0 4px 16px var(--primary-glow);
     color: white;
 }
 
@@ -772,7 +774,6 @@ select.form-control {
 
 .btn-success:hover {
     background: #00993f;
-    box-shadow: 0 4px 16px rgba(0, 184, 76, 0.4);
     color: white;
 }
 
@@ -783,7 +784,6 @@ select.form-control {
 
 .btn-danger:hover {
     background: #cc1010;
-    box-shadow: 0 4px 16px rgba(230, 25, 25, 0.4);
     color: white;
 }
 
@@ -1462,35 +1462,20 @@ select.form-control {
     }
 }
 
-/* Stagger animation for lists */
+/* Stagger animation for lists (Dinonaktifkan agar transisi halaman instant/tidak ada jeda 'flash') */
 .animate-item {
-    animation: slideUp 0.4s ease forwards;
-    opacity: 0;
+    /* animation: slideUp 0.4s ease forwards;
+    opacity: 0; */
 }
 
-.animate-item:nth-child(1) {
-    animation-delay: 0.05s;
-}
-
-.animate-item:nth-child(2) {
-    animation-delay: 0.1s;
-}
-
-.animate-item:nth-child(3) {
-    animation-delay: 0.15s;
-}
-
-.animate-item:nth-child(4) {
-    animation-delay: 0.2s;
-}
-
-.animate-item:nth-child(5) {
-    animation-delay: 0.25s;
-}
-
-.animate-item:nth-child(6) {
-    animation-delay: 0.3s;
-}
+/* 
+.animate-item:nth-child(1) { animation-delay: 0.05s; }
+.animate-item:nth-child(2) { animation-delay: 0.1s; }
+.animate-item:nth-child(3) { animation-delay: 0.15s; }
+.animate-item:nth-child(4) { animation-delay: 0.2s; }
+.animate-item:nth-child(5) { animation-delay: 0.25s; }
+.animate-item:nth-child(6) { animation-delay: 0.3s; }
+*/
 
 /* ============================================
    RESPONSIVE

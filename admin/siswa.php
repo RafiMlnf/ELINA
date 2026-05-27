@@ -108,6 +108,36 @@ include __DIR__ . '/../includes/sidebar.php';
         </button>
     </div>
 
+    <?php if (!empty($students)): ?>
+    <!-- Filter & Search Bar -->
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px;">
+        <!-- Search -->
+        <div style="position:relative;flex:1;min-width:180px;max-width:280px;">
+            <i class="fas fa-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:.85rem;"></i>
+            <input type="text" id="searchSiswa" placeholder="Cari nama siswa..."
+                style="width:100%;padding:8px 12px 8px 36px;border:1.5px solid var(--border);border-radius:10px;background:var(--card-bg);color:var(--text);font-size:.875rem;outline:none;transition:border-color .2s;"
+                oninput="filterSiswa()" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border)'">
+        </div>
+        <!-- Kelas filter pills -->
+        <div id="kelasPills" style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="kelas-pill active" data-kelas="all" onclick="setKelasFilter('all')">
+                Semua
+            </button>
+            <?php
+            $kelasList = array_unique(array_column($students, 'kelas'));
+            sort($kelasList);
+            foreach ($kelasList as $k):
+            ?>
+            <button class="kelas-pill" data-kelas="<?= htmlspecialchars($k) ?>" onclick="setKelasFilter('<?= htmlspecialchars($k, ENT_QUOTES) ?>')">
+                <?= htmlspecialchars($k) ?>
+            </button>
+            <?php endforeach; ?>
+        </div>
+        <!-- Result count -->
+        <span id="filterCount" style="font-size:.8rem;color:var(--text-muted);margin-left:auto;"></span>
+    </div>
+    <?php endif; ?>
+
     <?php if (empty($students)): ?>
         <div class="card animate-item" style="text-align:center;padding:50px 24px;">
             <i class="fas fa-users" style="font-size:2.5rem;margin-bottom:12px;color:var(--border-light);"></i>
@@ -124,81 +154,69 @@ include __DIR__ . '/../includes/sidebar.php';
         }
         ?>
         <?php foreach ($groupedStudents as $kelas => $kelasStudents): ?>
-            <div style="margin-bottom:24px;">
-                <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+            <div class="kelas-group" data-kelas="<?= htmlspecialchars($kelas) ?>" style="margin-bottom:24px;">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
                     <div style="width:6px;height:24px;border-radius:3px;background:var(--primary);"></div>
                     <h3 style="font-size:1rem;font-weight:700;color:var(--text-heading);">
                         <?= htmlspecialchars($kelas) ?>
                     </h3>
-                    <span class="badge badge-primary" style="font-size:.72rem;">
+                    <span class="badge badge-primary kelas-count" style="font-size:.72rem;">
                         <?= count($kelasStudents) ?> siswa
                     </span>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">
-                    <?php foreach ($kelasStudents as $s): ?>
-                        <div class="card animate-item" style="padding:0;overflow:hidden;">
-                            <!-- Photo header -->
-                            <div style="padding:20px 20px 0;display:flex;gap:16px;align-items:flex-start;">
-                                <?php if (!empty($s['foto']) && file_exists(__DIR__ . '/../uploads/profil/' . $s['foto'])): ?>
-                                    <img src="<?= BASE_URL ?>/uploads/profil/<?= $s['foto'] ?>" alt="Foto"
-                                        style="width:100px;height:100px;border-radius:12px;object-fit:cover;border:3px solid var(--border);flex-shrink:0;">
-                                <?php else: ?>
-                                    <div
-                                        style="width:100px;height:100px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:2rem;flex-shrink:0;box-shadow:0 4px 12px rgba(28,57,142,0.2);">
-                                        <?= strtoupper(substr($s['nama_lengkap'], 0, 1)) ?>
-                                    </div>
-                                <?php endif; ?>
-                                <div style="flex:1;min-width:0;padding-top:4px;">
-                                    <div style="font-weight:700;font-size:1rem;color:var(--text-heading);line-height:1.3;"
-                                        title="<?= htmlspecialchars($s['nama_lengkap']) ?>">
-                                        <?= htmlspecialchars($s['nama_lengkap']) ?>
-                                    </div>
-                                    <!-- Username removed -->
-                                    <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;font-size:.82rem;">
-                                        <div style="color:var(--text-secondary);">
-                                            <i class="fas fa-id-card" style="width:16px;color:var(--text-muted);"></i>
-                                            NISN: <?= htmlspecialchars($s['nisn']) ?>
-                                        </div>
-                                        <div style="color:var(--text-secondary);">
-                                            <i class="fas fa-graduation-cap" style="width:16px;color:var(--text-muted);"></i>
-                                            <?= htmlspecialchars($s['jurusan']) ?>
-                                        </div>
-                                    </div>
+                <!-- List container -->
+                <div class="card animate-item" style="padding:0;overflow:hidden;">
+                    <?php foreach ($kelasStudents as $i => $s): ?>
+                        <div class="siswa-card siswa-list-row"
+                             data-nama="<?= strtolower(htmlspecialchars($s['nama_lengkap'])) ?>"
+                             data-kelas="<?= htmlspecialchars($s['kelas']) ?>"
+                             style="display:flex;align-items:center;gap:14px;padding:12px 18px;<?= $i > 0 ? 'border-top:1px solid var(--border);' : '' ?>">
+
+                            <!-- Avatar -->
+                            <?php if (!empty($s['foto']) && file_exists(__DIR__ . '/../uploads/profil/' . $s['foto'])): ?>
+                                <img src="<?= BASE_URL ?>/uploads/profil/<?= $s['foto'] ?>" alt="Foto"
+                                    style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--border);">
+                            <?php else: ?>
+                                <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:1rem;flex-shrink:0;">
+                                    <?= strtoupper(substr($s['nama_lengkap'], 0, 1)) ?>
+                                </div>
+                            <?php endif; ?>
+
+                            <!-- Nama + NISN -->
+                            <div style="flex:1;min-width:0;">
+                                <div style="font-weight:600;font-size:.9rem;color:var(--text-heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                    <?= htmlspecialchars($s['nama_lengkap']) ?>
+                                </div>
+                                <div style="font-size:.76rem;color:var(--text-muted);margin-top:2px;">
+                                    NISN: <?= htmlspecialchars($s['nisn']) ?>
                                 </div>
                             </div>
 
-                            <!-- Info body -->
-                            <div style="padding:14px 20px;display:flex;flex-direction:column;gap:8px;font-size:.85rem;">
-                                <div style="display:flex;align-items:center;gap:8px;">
-                                    <i class="fas fa-building"
-                                        style="width:16px;text-align:center;color:var(--text-muted);font-size:.8rem;"></i>
-                                    <span style="color:var(--text-secondary);">PKL:</span>
-                                    <?php if ($s['nama_perusahaan']): ?>
-                                        <span class="badge badge-success"
-                                            style="margin-left:auto;font-size:.72rem;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"
-                                            title="<?= htmlspecialchars($s['nama_perusahaan']) ?>">
-                                            <?= htmlspecialchars($s['nama_perusahaan']) ?>
-                                        </span>
-                                    <?php else: ?>
-                                        <span class="badge badge-warning" style="margin-left:auto;font-size:.72rem;">Belum</span>
-                                    <?php endif; ?>
-                                </div>
-                                <div style="display:flex;align-items:center;gap:8px;">
-                                    <i class="fas fa-chalkboard-teacher"
-                                        style="width:16px;text-align:center;color:var(--text-muted);font-size:.8rem;"></i>
-                                    <span style="color:var(--text-secondary);">Pembina:</span>
-                                    <span style="margin-left:auto;font-size:.82rem;color:var(--text);">
-                                        <?= htmlspecialchars($s['pembimbing_nama'] ?? '—') ?>
+                            <!-- PKL Badge -->
+                            <div style="flex-shrink:0;min-width:80px;text-align:center;">
+                                <?php if ($s['nama_perusahaan']): ?>
+                                    <span class="badge badge-success"
+                                        style="font-size:.7rem;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;"
+                                        title="<?= htmlspecialchars($s['nama_perusahaan']) ?>">
+                                        <?= htmlspecialchars($s['nama_perusahaan']) ?>
                                     </span>
-                                </div>
+                                <?php else: ?>
+                                    <span class="badge badge-warning" style="font-size:.7rem;">Belum PKL</span>
+                                <?php endif; ?>
                             </div>
 
-                            <!-- Card footer: actions -->
-                            <div
-                                style="padding:12px 20px 16px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;">
+                            <!-- Pembimbing -->
+                            <div style="flex-shrink:0;min-width:100px;font-size:.78rem;color:var(--text-secondary);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px;"
+                                title="<?= htmlspecialchars($s['pembimbing_nama'] ?? '') ?>">
+                                <i class="fas fa-chalkboard-teacher" style="color:var(--text-muted);margin-right:4px;"></i>
+                                <?= htmlspecialchars($s['pembimbing_nama'] ?? '—') ?>
+                            </div>
+
+                            <!-- Actions -->
+                            <div style="display:flex;gap:6px;flex-shrink:0;">
                                 <button class="btn btn-outline btn-sm" title="Assign Penempatan"
-                                    onclick="openAssign(<?= $s['id'] ?>, '<?= htmlspecialchars($s['nama_lengkap']) ?>', <?= $s['penempatan_id'] ?? 'null' ?>, <?= $s['pembimbing_id'] ?? 'null' ?>)">
-                                    <i class="fas fa-map-pin" style="margin-right:4px;"></i> Assign
+                                    onclick="openAssign(<?= $s['id'] ?>, '<?= htmlspecialchars($s['nama_lengkap'], ENT_QUOTES) ?>', <?= $s['penempatan_id'] ?? 'null' ?>, <?= $s['pembimbing_id'] ?? 'null' ?>)">
+                                    <i class="fas fa-map-pin"></i>
                                 </button>
                                 <form method="POST" style="display:inline;"
                                     onsubmit="return confirmAction('Reset password siswa ini menjadi NISN?')">
@@ -326,6 +344,41 @@ include __DIR__ . '/../includes/sidebar.php';
     </div>
 </div>
 
+<style>
+    .kelas-pill {
+        padding: 6px 14px;
+        border-radius: 20px;
+        border: 1.5px solid var(--border);
+        background: var(--card-bg);
+        color: var(--text-secondary);
+        font-size: .8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .18s ease;
+    }
+    .kelas-pill:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+    .kelas-pill.active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+    }
+    .siswa-card {
+        transition: opacity .2s ease, transform .2s ease;
+    }
+    .siswa-card.hidden {
+        display: none !important;
+    }
+    .siswa-list-row {
+        transition: background .15s ease;
+    }
+    .siswa-list-row:hover {
+        background: var(--hover-bg, rgba(28,57,142,0.04));
+    }
+</style>
+
 <script>
     function openAssign(id, name, penempatanId, pembimbingId) {
         document.getElementById('assignSiswaId').value = id;
@@ -333,6 +386,60 @@ include __DIR__ . '/../includes/sidebar.php';
         document.getElementById('assignPenempatan').value = penempatanId || '';
         document.getElementById('assignPembimbing').value = pembimbingId || '';
         openModal('assignModal');
+    }
+
+    let activeKelas = 'all';
+
+    function setKelasFilter(kelas) {
+        activeKelas = kelas;
+        // Update pill active state
+        document.querySelectorAll('.kelas-pill').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.kelas === kelas);
+        });
+        filterSiswa();
+    }
+
+    function filterSiswa() {
+        const search = (document.getElementById('searchSiswa')?.value || '').toLowerCase().trim();
+        let totalVisible = 0;
+
+        document.querySelectorAll('.kelas-group').forEach(group => {
+            const groupKelas = group.dataset.kelas;
+            const kelasMatch = activeKelas === 'all' || groupKelas === activeKelas;
+            let groupVisible = 0;
+
+            group.querySelectorAll('.siswa-card').forEach(card => {
+                const nama = card.dataset.nama || '';
+                const cardKelas = card.dataset.kelas || '';
+                const kelasCardMatch = activeKelas === 'all' || cardKelas === activeKelas;
+                const namaMatch = !search || nama.includes(search);
+
+                if (kelasCardMatch && namaMatch) {
+                    card.classList.remove('hidden');
+                    groupVisible++;
+                    totalVisible++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            // Show/hide group header based on visible cards
+            group.style.display = groupVisible > 0 ? '' : 'none';
+
+            // Update count badge
+            const badge = group.querySelector('.kelas-count');
+            if (badge) badge.textContent = groupVisible + ' siswa';
+        });
+
+        // Update result count
+        const countEl = document.getElementById('filterCount');
+        if (countEl) {
+            if (search || activeKelas !== 'all') {
+                countEl.textContent = totalVisible + ' siswa ditemukan';
+            } else {
+                countEl.textContent = '';
+            }
+        }
     }
 </script>
 

@@ -59,6 +59,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
                 $penempatanId = $db->lastInsertId();
 
+                // Set old approved requests to 'mutasi' so they are not active anymore
+                $db->prepare("UPDATE pengajuan_pkl SET status = 'mutasi' WHERE siswa_id = ? AND id != ? AND status = 'disetujui'")
+                    ->execute([$pengajuan['siswa_id'], $pengajuanId]);
+
+                // Also deactivate the old penempatan record
+                $db->prepare("
+                    UPDATE penempatan 
+                    SET is_active = 0 
+                    WHERE id = (SELECT penempatan_id FROM siswa WHERE id = ?)
+                ")->execute([$pengajuan['siswa_id']]);
+
+
                 // Assign student to penempatan
                 $db->prepare("UPDATE siswa SET penempatan_id = ? WHERE id = ?")
                     ->execute([$penempatanId, $pengajuan['siswa_id']]);
@@ -139,83 +151,93 @@ include __DIR__ . '/../includes/sidebar.php';
 <main class="main-content">
     <?php include __DIR__ . '/../includes/topbar.php'; ?>
 
-    <!-- Stats -->
-    <div class="stats-grid mb-3">
-        <div class="stat-card warning animate-item">
-            <div class="stat-card-body">
-                <div class="stat-info">
-                    <h3>Menunggu</h3>
-                    <div class="stat-value">
-                        <?= $totalPending ?>
-                    </div>
-                </div>
-                <div class="stat-icon"><i class="fas fa-clock"></i></div>
-            </div>
+    <style>
+        .pj-stats { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+        .pj-stat { display:flex; align-items:center; gap:10px; padding:12px 16px; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-sm); flex:1; min-width:130px; }
+        .pj-stat-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:.95rem; flex-shrink:0; }
+        .pj-stat-icon.warn { background:rgba(245,158,11,.1); color:#d97706; }
+        .pj-stat-icon.ok { background:rgba(16,185,129,.1); color:#059669; }
+        .pj-stat-icon.info { background:rgba(59,130,246,.1); color:#3b82f6; }
+        .pj-stat-icon.bad { background:rgba(239,68,68,.1); color:#dc2626; }
+        .pj-stat-val { font-size:1.25rem; font-weight:800; color:var(--text-heading); line-height:1; }
+        .pj-stat-label { font-size:.68rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; font-weight:600; }
+
+        .pj-table { width:100%; border-collapse:collapse; font-size:.82rem; }
+        .pj-table thead th { padding:10px 12px; text-align:left; font-size:.72rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; border-bottom:2px solid var(--border); white-space:nowrap; }
+        .pj-table tbody tr { border-bottom:1px solid var(--border); transition:background .15s; }
+        .pj-table tbody tr:hover { background:var(--bg-input); }
+        .pj-table tbody tr.is-mutasi { opacity:.55; }
+        .pj-table td { padding:10px 12px; vertical-align:middle; }
+
+        .pj-student { display:flex; align-items:center; gap:8px; }
+        .pj-avatar { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:700; flex-shrink:0; color:white; background:linear-gradient(135deg,var(--primary),var(--accent)); }
+        .pj-avatar img { width:32px; height:32px; border-radius:50%; object-fit:cover; }
+        .pj-sname { font-weight:700; color:var(--text-heading); font-size:.84rem; line-height:1.2; white-space:nowrap; }
+        .pj-smeta { font-size:.7rem; color:var(--text-muted); white-space:nowrap; }
+
+        .pj-company { font-weight:600; color:var(--text-heading); font-size:.84rem; line-height:1.3; }
+        .pj-addr { font-size:.72rem; color:var(--text-muted); max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+        .pj-docs { display:flex; gap:4px; flex-wrap:wrap; }
+        .pj-doc { width:22px; height:22px; border-radius:5px; display:inline-flex; align-items:center; justify-content:center; font-size:.65rem; text-decoration:none; }
+        .pj-doc.ok { background:rgba(16,185,129,.12); color:#059669; }
+        .pj-doc.no { background:rgba(239,68,68,.08); color:#dc2626; }
+
+        .pj-actions { display:flex; gap:4px; }
+        .pj-date { font-size:.72rem; color:var(--text-muted); white-space:nowrap; }
+
+        .pj-note { margin-top:4px; padding:6px 10px; background:rgba(99,102,241,.05); border-left:3px solid var(--primary); border-radius:4px; font-size:.75rem; color:var(--text-secondary); max-width:500px; }
+
+        @media (max-width:900px) {
+            .pj-table thead { display:none; }
+            .pj-table tbody tr { display:block; padding:12px; margin-bottom:8px; border:1px solid var(--border); border-radius:var(--radius-sm); }
+            .pj-table td { display:flex; padding:3px 0; gap:8px; align-items:center; }
+            .pj-table td::before { content:attr(data-label); font-size:.68rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; min-width:70px; flex-shrink:0; }
+            .pj-addr { max-width:none; white-space:normal; }
+        }
+    </style>
+
+    <!-- Compact Stats -->
+    <div class="pj-stats animate-item">
+        <div class="pj-stat">
+            <div class="pj-stat-icon warn"><i class="fas fa-clock"></i></div>
+            <div><div class="pj-stat-val"><?= $totalPending ?></div><div class="pj-stat-label">Menunggu</div></div>
         </div>
-        <div class="stat-card success animate-item">
-            <div class="stat-card-body">
-                <div class="stat-info">
-                    <h3>Disetujui</h3>
-                    <div class="stat-value">
-                        <?= $totalDisetujui ?>
-                    </div>
-                </div>
-                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
-            </div>
+        <div class="pj-stat">
+            <div class="pj-stat-icon ok"><i class="fas fa-check-circle"></i></div>
+            <div><div class="pj-stat-val"><?= $totalDisetujui ?></div><div class="pj-stat-label">Disetujui</div></div>
         </div>
-        <div class="stat-card info animate-item">
-            <div class="stat-card-body">
-                <div class="stat-info">
-                    <h3>Revisi</h3>
-                    <div class="stat-value">
-                        <?= $totalRevisi ?>
-                    </div>
-                </div>
-                <div class="stat-icon"><i class="fas fa-redo"></i></div>
-            </div>
+        <div class="pj-stat">
+            <div class="pj-stat-icon info"><i class="fas fa-redo"></i></div>
+            <div><div class="pj-stat-val"><?= $totalRevisi ?></div><div class="pj-stat-label">Revisi</div></div>
         </div>
-        <div class="stat-card danger animate-item">
-            <div class="stat-card-body">
-                <div class="stat-info">
-                    <h3>Ditolak</h3>
-                    <div class="stat-value">
-                        <?= $totalDitolak ?>
-                    </div>
-                </div>
-                <div class="stat-icon"><i class="fas fa-times-circle"></i></div>
-            </div>
+        <div class="pj-stat">
+            <div class="pj-stat-icon bad"><i class="fas fa-times-circle"></i></div>
+            <div><div class="pj-stat-val"><?= $totalDitolak ?></div><div class="pj-stat-label">Ditolak</div></div>
         </div>
     </div>
 
     <div class="card">
-        <div class="card-header">
-            <h3 class="card-title">
-                <i class="fas fa-file-signature" style="margin-right:8px;color:var(--primary);"></i>Daftar
-                Pengajuan PKL
+        <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+            <h3 class="card-title" style="font-size:.95rem;">
+                <i class="fas fa-file-signature" style="margin-right:6px;color:var(--primary);"></i>Daftar Pengajuan PKL
             </h3>
-        </div>
-
-        <!-- Filters -->
-        <form method="GET" class="filter-form mb-3" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
-            <div class="form-group" style="margin-bottom:0;min-width:150px;">
-                <label class="form-label" style="font-size:.75rem;">Status</label>
-                <select name="status" class="form-control" onchange="this.form.submit()">
+            <!-- Compact Filters -->
+            <form method="GET" style="display:flex;gap:8px;align-items:center;margin-left:auto;">
+                <select name="status" class="form-control" style="padding:5px 10px;font-size:.78rem;min-width:120px;height:32px;" onchange="this.form.submit()">
                     <option value="">Semua Status</option>
                     <option value="pending" <?= $filterStatus === 'pending' ? 'selected' : '' ?>>Pending</option>
                     <option value="disetujui" <?= $filterStatus === 'disetujui' ? 'selected' : '' ?>>Disetujui</option>
                     <option value="revisi" <?= $filterStatus === 'revisi' ? 'selected' : '' ?>>Revisi</option>
                     <option value="ditolak" <?= $filterStatus === 'ditolak' ? 'selected' : '' ?>>Ditolak</option>
                 </select>
-            </div>
-            <div class="form-group" style="margin-bottom:0;min-width:150px;">
-                <label class="form-label" style="font-size:.75rem;">Kelas</label>
-                <select name="kelas" class="form-control" onchange="this.form.submit()">
+                <select name="kelas" class="form-control" style="padding:5px 10px;font-size:.78rem;min-width:120px;height:32px;" onchange="this.form.submit()">
                     <option value="">Semua Kelas</option>
                     <option value="XII ELIN 1" <?= $filterKelas === 'XII ELIN 1' ? 'selected' : '' ?>>XII ELIN 1</option>
                     <option value="XII ELIN 2" <?= $filterKelas === 'XII ELIN 2' ? 'selected' : '' ?>>XII ELIN 2</option>
                 </select>
-            </div>
-        </form>
+            </form>
+        </div>
 
         <?php if (empty($requests)): ?>
             <div class="empty-state">
@@ -224,159 +246,120 @@ include __DIR__ . '/../includes/sidebar.php';
                 <p>Belum ada siswa yang mengajukan penempatan PKL.</p>
             </div>
         <?php else: ?>
-
-            <?php foreach ($requests as $r): ?>
-                <div class="card mb-2 animate-item" style="
-            background:var(--bg-card);
-            border-left:4px solid <?= match ($r['status']) { 'pending' => 'var(--primary)', 'disetujui' => 'var(--success)', 'ditolak' => 'var(--danger)', 'revisi' => 'var(--warning)', default => 'var(--border)'} ?>;
-        ">
-                    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
-                        <!-- Left: Info -->
-                        <div style="flex:1;min-width:300px;">
-                            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-                                <?php if (!empty($r['siswa_foto']) && file_exists(__DIR__ . '/../uploads/profil/' . $r['siswa_foto'])): ?>
-                                    <img src="<?= BASE_URL ?>/uploads/profil/<?= $r['siswa_foto'] ?>" alt="Foto"
-                                        style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--border);">
-                                <?php else: ?>
-                                    <div
-                                        style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:.9rem;">
-                                        <?= strtoupper(substr($r['siswa_nama'], 0, 1)) ?>
-                                    </div>
-                                <?php endif; ?>
-                                <div>
-                                    <strong style="color:var(--text-heading);font-size:.95rem;">
-                                        <?= htmlspecialchars($r['siswa_nama']) ?>
-                                    </strong>
-                                    <div style="font-size:.75rem;color:var(--text-muted);">
-                                        <?= htmlspecialchars($r['kelas']) ?> —
-                                        <?= htmlspecialchars($r['nisn']) ?>
-                                    </div>
-                                </div>
-                                <?php
-                                $bc = match ($r['status']) {
-                                    'disetujui' => 'badge-success',
-                                    'ditolak' => 'badge-danger',
-                                    'revisi' => 'badge-warning',
-                                    default => 'badge-info'
-                                };
-                                ?>
-                                <span class="badge <?= $bc ?>" style="margin-left:auto;">
-                                    <?= ucfirst($r['status']) ?>
-                                </span>
-                            </div>
-
-                            <div
-                                style="background:var(--bg-input);border-radius:var(--radius-sm);padding:14px;margin-bottom:10px;">
-                                <h4 style="font-size:.92rem;color:var(--text-heading);margin-bottom:8px;">
-                                    <i class="fas fa-building" style="margin-right:6px;color:var(--primary);"></i>
-                                    <?= htmlspecialchars($r['nama_perusahaan']) ?>
-                                </h4>
-                                <div
-                                    style="display:grid;grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));gap:8px;font-size:.82rem;">
-                                    <div><span style="color:var(--text-muted);">Alamat:</span>
-                                        <?= htmlspecialchars($r['alamat_perusahaan']) ?>
-                                    </div>
-                                    <?php if ($r['bidang_usaha']): ?>
-                                        <div><span style="color:var(--text-muted);">Bidang:</span>
-                                            <?= htmlspecialchars($r['bidang_usaha']) ?>
-                                        </div>
-                                    <?php endif; ?>
-                                    <?php if ($r['nama_pimpinan']): ?>
-                                        <div><span style="color:var(--text-muted);">Pimpinan:</span>
-                                            <?= htmlspecialchars($r['nama_pimpinan']) ?>
-                                        </div>
-                                    <?php endif; ?>
-                                    <?php if ($r['no_telp_perusahaan']): ?>
-                                        <div><span style="color:var(--text-muted);">Telp:</span>
-                                            <?= htmlspecialchars($r['no_telp_perusahaan']) ?>
-                                        </div>
-                                    <?php endif; ?>
-                                    <?php if ($r['email_perusahaan']): ?>
-                                        <div><span style="color:var(--text-muted);">Email:</span>
-                                            <?= htmlspecialchars($r['email_perusahaan']) ?>
-                                        </div>
+            <div class="table-container">
+                <table class="pj-table">
+                    <thead>
+                        <tr>
+                            <th>Siswa</th>
+                            <th>Perusahaan</th>
+                            <th>Periode</th>
+                            <th>Berkas</th>
+                            <th>Status</th>
+                            <th>Diajukan</th>
+                            <th style="text-align:center;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($requests as $r):
+                            $bc = match ($r['status']) {
+                                'disetujui' => 'badge-success',
+                                'ditolak'   => 'badge-danger',
+                                'revisi'    => 'badge-warning',
+                                'mutasi'    => 'badge-secondary',
+                                default     => 'badge-info'
+                            };
+                        ?>
+                        <tr class="animate-item <?= $r['status'] === 'mutasi' ? 'is-mutasi' : '' ?>">
+                            <!-- Student -->
+                            <td data-label="Siswa">
+                                <div class="pj-student">
+                                    <?php if (!empty($r['siswa_foto']) && file_exists(__DIR__ . '/../uploads/profil/' . $r['siswa_foto'])): ?>
+                                        <div class="pj-avatar"><img src="<?= BASE_URL ?>/uploads/profil/<?= $r['siswa_foto'] ?>" alt=""></div>
+                                    <?php else: ?>
+                                        <div class="pj-avatar"><?= strtoupper(substr($r['siswa_nama'], 0, 1)) ?></div>
                                     <?php endif; ?>
                                     <div>
-                                        <span style="color:var(--text-muted);">Periode:</span>
-                                        <?= formatTanggal($r['tanggal_mulai']) ?> —
-                                        <?= formatTanggal($r['tanggal_selesai']) ?>
+                                        <div class="pj-sname"><?= htmlspecialchars($r['siswa_nama']) ?></div>
+                                        <div class="pj-smeta"><?= htmlspecialchars($r['kelas']) ?> · <?= htmlspecialchars($r['nisn']) ?></div>
                                     </div>
                                 </div>
-                            </div>
+                            </td>
+
+                            <!-- Company -->
+                            <td data-label="Perusahaan">
+                                <div class="pj-company"><?= htmlspecialchars($r['nama_perusahaan']) ?></div>
+                                <div class="pj-addr" title="<?= htmlspecialchars($r['alamat_perusahaan']) ?>"><?= htmlspecialchars($r['alamat_perusahaan']) ?></div>
+                                <?php if ($r['catatan_admin']): ?>
+                                    <div class="pj-note">
+                                        <strong>Catatan:</strong> <?= htmlspecialchars(mb_strimwidth($r['catatan_admin'], 0, 80, '...')) ?>
+                                        <?php if ($r['reviewer_name']): ?>
+                                            <span style="opacity:.6;">— <?= htmlspecialchars($r['reviewer_name']) ?></span>
+                                        <?php endif; ?>
+                                    </div>
+                                <?php endif; ?>
+                            </td>
+
+                            <!-- Period -->
+                            <td data-label="Periode">
+                                <div class="pj-date"><?= date('d/m/y', strtotime($r['tanggal_mulai'])) ?></div>
+                                <div class="pj-date">s/d <?= date('d/m/y', strtotime($r['tanggal_selesai'])) ?></div>
+                            </td>
 
                             <!-- Documents -->
-                            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-                                <?php if ($r['surat_permohonan']): ?>
-                                    <a href="<?= BASE_URL ?>/assets/uploads/<?= $r['surat_permohonan'] ?>" target="_blank"
-                                        class="btn btn-outline btn-sm" style="font-size:.78rem;">
-                                        <i class="fas fa-file-pdf"></i> Surat Permohonan
-                                    </a>
-                                <?php else: ?>
-                                    <span class="badge badge-warning" style="font-size:.72rem;"><i
-                                            class="fas fa-exclamation-triangle"></i> Surat Permohonan belum ada</span>
-                                <?php endif; ?>
-
-                                <?php if ($r['surat_balasan']): ?>
-                                    <a href="<?= BASE_URL ?>/assets/uploads/<?= $r['surat_balasan'] ?>" target="_blank"
-                                        class="btn btn-outline btn-sm" style="font-size:.78rem;">
-                                        <i class="fas fa-file-pdf"></i> Surat Balasan
-                                    </a>
-                                <?php else: ?>
-                                    <span class="badge badge-warning" style="font-size:.72rem;"><i
-                                            class="fas fa-exclamation-triangle"></i> Surat Balasan belum ada</span>
-                                <?php endif; ?>
-
-                                <?php if ($r['dokumen_pendukung']): ?>
-                                    <a href="<?= BASE_URL ?>/assets/uploads/<?= $r['dokumen_pendukung'] ?>" target="_blank"
-                                        class="btn btn-outline btn-sm" style="font-size:.78rem;">
-                                        <i class="fas fa-paperclip"></i> Dokumen Pendukung
-                                    </a>
-                                <?php endif; ?>
-                            </div>
-
-                            <?php if ($r['catatan_admin']): ?>
-                                <div
-                                    style="padding:10px 14px;background:rgba(99,102,241,0.06);border-radius:var(--radius-sm);font-size:.82rem;border-left:3px solid var(--primary);margin-top:8px;">
-                                    <strong style="color:var(--primary-light);">Catatan:</strong>
-                                    <?= nl2br(htmlspecialchars($r['catatan_admin'])) ?>
-                                    <?php if ($r['reviewer_name']): ?>
-                                        <span style="color:var(--text-muted);font-size:.72rem;margin-left:8px;">—
-                                            <?= htmlspecialchars($r['reviewer_name']) ?>
-                                        </span>
+                            <td data-label="Berkas">
+                                <div class="pj-docs">
+                                    <?php if ($r['surat_permohonan']): ?>
+                                        <a href="<?= BASE_URL ?>/assets/uploads/<?= $r['surat_permohonan'] ?>" target="_blank" class="pj-doc ok" title="Surat Permohonan"><i class="fas fa-file-alt"></i></a>
+                                    <?php else: ?>
+                                        <span class="pj-doc no" title="Surat Permohonan belum ada"><i class="fas fa-file-alt"></i></span>
+                                    <?php endif; ?>
+                                    <?php if ($r['surat_balasan']): ?>
+                                        <a href="<?= BASE_URL ?>/assets/uploads/<?= $r['surat_balasan'] ?>" target="_blank" class="pj-doc ok" title="Surat Balasan"><i class="fas fa-file-contract"></i></a>
+                                    <?php else: ?>
+                                        <span class="pj-doc no" title="Surat Balasan belum ada"><i class="fas fa-file-contract"></i></span>
+                                    <?php endif; ?>
+                                    <?php if ($r['dokumen_pendukung']): ?>
+                                        <a href="<?= BASE_URL ?>/assets/uploads/<?= $r['dokumen_pendukung'] ?>" target="_blank" class="pj-doc ok" title="Dokumen Pendukung"><i class="fas fa-paperclip"></i></a>
                                     <?php endif; ?>
                                 </div>
-                            <?php endif; ?>
+                            </td>
 
-                            <div style="font-size:.72rem;color:var(--text-muted);margin-top:8px;">
-                                Diajukan:
-                                <?= formatTanggal($r['created_at']) ?>
+                            <!-- Status -->
+                            <td data-label="Status">
+                                <span class="badge <?= $bc ?>" style="font-size:.7rem;"><?= ucfirst($r['status']) ?></span>
+                            </td>
+
+                            <!-- Date -->
+                            <td data-label="Diajukan">
+                                <div class="pj-date"><?= date('d/m/y', strtotime($r['created_at'])) ?></div>
                                 <?php if ($r['reviewed_at']): ?>
-                                    | Direview:
-                                    <?= formatTanggal($r['reviewed_at']) ?>
+                                    <div class="pj-date" style="color:var(--primary);">✓ <?= date('d/m/y', strtotime($r['reviewed_at'])) ?></div>
                                 <?php endif; ?>
-                            </div>
-                        </div>
+                            </td>
 
-                        <!-- Right: Actions -->
-                        <?php if ($r['status'] === 'pending' || $r['status'] === 'revisi'): ?>
-                            <div style="display:flex;flex-direction:column;gap:6px;min-width:140px;">
-                                <button class="btn btn-success btn-sm"
-                                    onclick="openReview(<?= $r['id'] ?>, '<?= htmlspecialchars($r['siswa_nama']) ?>', '<?= htmlspecialchars($r['nama_perusahaan']) ?>', 'disetujui')">
-                                    <i class="fas fa-check"></i> Setujui
-                                </button>
-                                <button class="btn btn-warning btn-sm"
-                                    onclick="openReview(<?= $r['id'] ?>, '<?= htmlspecialchars($r['siswa_nama']) ?>', '<?= htmlspecialchars($r['nama_perusahaan']) ?>', 'revisi')">
-                                    <i class="fas fa-redo"></i> Minta Revisi
-                                </button>
-                                <button class="btn btn-danger btn-sm"
-                                    onclick="openReview(<?= $r['id'] ?>, '<?= htmlspecialchars($r['siswa_nama']) ?>', '<?= htmlspecialchars($r['nama_perusahaan']) ?>', 'ditolak')">
-                                    <i class="fas fa-times"></i> Tolak
-                                </button>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            <?php endforeach; ?>
+                            <!-- Actions -->
+                            <td data-label="Aksi" style="text-align:center;">
+                                <?php if ($r['status'] === 'pending' || $r['status'] === 'revisi'): ?>
+                                    <div class="pj-actions" style="justify-content:center;">
+                                        <button class="btn btn-success btn-sm" style="padding:4px 8px;font-size:.72rem;"
+                                            onclick="openReview(<?= $r['id'] ?>, '<?= htmlspecialchars($r['siswa_nama']) ?>', '<?= htmlspecialchars($r['nama_perusahaan']) ?>', 'disetujui')"
+                                            title="Setujui"><i class="fas fa-check"></i></button>
+                                        <button class="btn btn-warning btn-sm" style="padding:4px 8px;font-size:.72rem;"
+                                            onclick="openReview(<?= $r['id'] ?>, '<?= htmlspecialchars($r['siswa_nama']) ?>', '<?= htmlspecialchars($r['nama_perusahaan']) ?>', 'revisi')"
+                                            title="Minta Revisi"><i class="fas fa-redo"></i></button>
+                                        <button class="btn btn-danger btn-sm" style="padding:4px 8px;font-size:.72rem;"
+                                            onclick="openReview(<?= $r['id'] ?>, '<?= htmlspecialchars($r['siswa_nama']) ?>', '<?= htmlspecialchars($r['nama_perusahaan']) ?>', 'ditolak')"
+                                            title="Tolak"><i class="fas fa-times"></i></button>
+                                    </div>
+                                <?php else: ?>
+                                    <span style="font-size:.72rem;color:var(--text-muted);">—</span>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
         <?php endif; ?>
     </div>
 </main>

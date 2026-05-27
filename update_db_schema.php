@@ -63,6 +63,11 @@ try {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     echo "Table 'pengajuan_jam_kerja' is ready.\n";
 
+    // 4. Update 'pengajuan_pkl' status ENUM to include 'mutasi'
+    echo "Updating 'pengajuan_pkl' ENUM statuses...\n";
+    $db->exec("ALTER TABLE pengajuan_pkl MODIFY COLUMN status ENUM('pending','disetujui','ditolak','revisi','mutasi') NOT NULL DEFAULT 'pending'");
+    echo "Added 'mutasi' to status ENUM.\n";
+
     echo "Migration completed successfully!\n";
 
 } catch (PDOException $e) {

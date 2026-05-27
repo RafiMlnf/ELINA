@@ -178,7 +178,7 @@ include __DIR__ . '/../includes/sidebar.php';
         <div class="card animate-item">
             <div class="card-header mb-0">
                 <h3 class="card-title"><i class="fas fa-camera"
-                        style="margin-right:8px;color:var(--primary);"></i>Kamera & Presensi</h3>
+                        style="margin-right:8px;color:#94a3b8;"></i>Kamera & Presensi</h3>
                 <?php if ($todayRecord): ?>
                     <?php
                     $statusLabel = match ($todayRecord['status']) {
@@ -225,11 +225,11 @@ include __DIR__ . '/../includes/sidebar.php';
                         <div style="display:flex;gap:10px;margin-top:10px;">
                             <button class="btn btn-outline w-full" onclick="openModal('izinModal')"
                                 style="display:flex;align-items:center;justify-content:center;gap:8px;">
-                                <i class="fas fa-envelope" style="color:var(--info);"></i> Izin
+                                <i class="fas fa-envelope" style="color:#94a3b8;"></i> Izin
                             </button>
                             <button class="btn btn-outline w-full" onclick="openModal('sakitModal')"
                                 style="display:flex;align-items:center;justify-content:center;gap:8px;">
-                                <i class="fas fa-medkit" style="color:var(--warning);"></i> Sakit
+                                <i class="fas fa-medkit" style="color:#94a3b8;"></i> Sakit
                             </button>
                         </div>
                     <?php else: ?>
@@ -242,7 +242,7 @@ include __DIR__ . '/../includes/sidebar.php';
                 <?php elseif ($todayRecord['status'] === 'izin'): ?>
                     <div
                         style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(59,130,246,0.08);border-radius:var(--radius-sm);">
-                        <i class="fas fa-envelope" style="font-size:1.2rem;color:var(--info);"></i>
+                        <i class="fas fa-envelope" style="font-size:1.2rem;color:#94a3b8;"></i>
                         <div>
                             <strong style="font-size:.9rem;color:var(--text-heading);">Izin Hari Ini</strong>
                             <div style="font-size:.8rem;color:var(--text-muted);margin-top:2px;">
@@ -254,7 +254,7 @@ include __DIR__ . '/../includes/sidebar.php';
                 <?php elseif ($todayRecord['status'] === 'sakit'): ?>
                     <div
                         style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(245,158,11,0.08);border-radius:var(--radius-sm);">
-                        <i class="fas fa-medkit" style="font-size:1.2rem;color:var(--warning);"></i>
+                        <i class="fas fa-medkit" style="font-size:1.2rem;color:#94a3b8;"></i>
                         <div>
                             <strong style="font-size:.9rem;color:var(--text-heading);">Sakit Hari Ini</strong>
                             <div style="font-size:.8rem;color:var(--text-muted);margin-top:2px;">
@@ -266,7 +266,7 @@ include __DIR__ . '/../includes/sidebar.php';
                 <?php elseif (!$todayRecord['jam_keluar']): ?>
                     <div
                         style="display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(16,185,129,0.08);border-radius:var(--radius-sm);margin-bottom:10px;">
-                        <i class="fas fa-check-circle" style="color:var(--success);font-size:1.1rem;"></i>
+                        <i class="fas fa-check-circle" style="color:#94a3b8;font-size:1.1rem;"></i>
                         <span style="font-size:.88rem;color:var(--text);">Masuk:
                             <strong><?= formatJam($todayRecord['jam_masuk']) ?></strong></span>
                     </div>
@@ -277,7 +277,7 @@ include __DIR__ . '/../includes/sidebar.php';
 
                 <?php else: ?>
                     <div style="text-align:center;padding:16px 0;">
-                        <i class="fas fa-check-double" style="font-size:1.8rem;color:var(--success);margin-bottom:8px;"></i>
+                        <i class="fas fa-check-double" style="font-size:1.8rem;color:#94a3b8;margin-bottom:8px;"></i>
                         <div style="font-size:.95rem;font-weight:600;color:var(--text-heading);">Presensi Selesai</div>
                         <div style="font-size:.8rem;color:var(--text-muted);margin-top:4px;">
                             <?= formatJam($todayRecord['jam_masuk']) ?> — <?= formatJam($todayRecord['jam_keluar']) ?>
@@ -291,7 +291,7 @@ include __DIR__ . '/../includes/sidebar.php';
         <div class="card animate-item">
             <div class="card-header mb-0">
                 <h3 class="card-title"><i class="fas fa-map-marked-alt"
-                        style="margin-right:8px;color:var(--primary);"></i>Lokasi</h3>
+                        style="margin-right:8px;color:#94a3b8;"></i>Lokasi</h3>
             </div>
             <div class="map-container mt-2" id="attendanceMap" style="height:220px;border-radius:var(--radius-sm);">
             </div>
@@ -311,7 +311,7 @@ include __DIR__ . '/../includes/sidebar.php';
     <!-- Riwayat Presensi -->
     <div class="card mt-3 animate-item">
         <div class="card-header">
-            <h3 class="card-title"><i class="fas fa-history" style="margin-right:8px;color:var(--primary);"></i>Riwayat
+            <h3 class="card-title"><i class="fas fa-history" style="margin-right:8px;color:#94a3b8;"></i>Riwayat
                 Presensi</h3>
         </div>
         <style>
@@ -373,7 +373,7 @@ include __DIR__ . '/../includes/sidebar.php';
                     <div class="history-item animate-item">
                         <div class="history-header">
                             <div class="history-date">
-                                <i class="far fa-calendar-alt" style="margin-right:6px;color:var(--primary);"></i>
+                                <i class="far fa-calendar-alt" style="margin-right:6px;color:#94a3b8;"></i>
                                 <?= formatTanggal($h['tanggal']) ?>
                             </div>
                             <?php
@@ -430,7 +430,7 @@ include __DIR__ . '/../includes/sidebar.php';
 <div class="modal-overlay" id="izinModal">
     <div class="modal">
         <div class="modal-header">
-            <h3 class="modal-title"><i class="fas fa-envelope" style="margin-right:8px;color:var(--info);"></i>Pengajuan
+            <h3 class="modal-title"><i class="fas fa-envelope" style="margin-right:8px;color:#94a3b8;"></i>Pengajuan
                 Izin</h3>
             <button class="modal-close" onclick="closeModal('izinModal')">&times;</button>
         </div>
@@ -454,7 +454,7 @@ include __DIR__ . '/../includes/sidebar.php';
     <div class="modal">
         <div class="modal-header">
             <h3 class="modal-title"><i class="fas fa-medkit"
-                    style="margin-right:8px;color:var(--warning);"></i>Pengajuan Sakit</h3>
+                    style="margin-right:8px;color:#94a3b8;"></i>Pengajuan Sakit</h3>
             <button class="modal-close" onclick="closeModal('sakitModal')">&times;</button>
         </div>
         <div class="modal-body">

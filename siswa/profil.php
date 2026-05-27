@@ -186,137 +186,138 @@ include __DIR__ . '/../includes/sidebar.php';
 <main class="main-content">
     <?php include __DIR__ . '/../includes/topbar.php'; ?>
 
-    <div class="grid-2">
-        <!-- Profile Card -->
-        <div class="card animate-item">
-            <div class="card-header">
-                <h3 class="card-title"><i class="fas fa-user-circle"
-                        style="margin-right:8px;color:var(--primary);"></i>Informasi Profil</h3>
-            </div>
+    <style>
+        .pf-grid { display:grid; grid-template-columns:320px 1fr; gap:16px; }
+        @media(max-width:800px) { .pf-grid { grid-template-columns:1fr; } }
 
-            <form method="POST" enctype="multipart/form-data" id="profileForm">
-                <input type="hidden" name="action" value="update_profile">
-                <input type="hidden" name="cropped_foto" id="croppedFotoInput">
+        .pf-sidebar { display:flex; flex-direction:column; gap:12px; }
+        .pf-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-lg); overflow:hidden; }
+        .pf-card-head { padding:10px 16px; border-bottom:1px solid var(--border); font-size:.82rem; font-weight:700; color:var(--text-heading); display:flex; align-items:center; gap:6px; }
+        .pf-card-body { padding:16px; }
 
-                <div style="text-align:center;margin-bottom:24px;position:relative;">
-                    <div class="profile-avatar-container"
-                        style="position:relative;width:120px;height:120px;margin:0 auto 16px;">
-                        <?php if (!empty($profile['foto']) && file_exists(__DIR__ . '/../uploads/profil/' . $profile['foto'])): ?>
-                            <img src="<?= BASE_URL ?>/uploads/profil/<?= $profile['foto'] ?>" alt="Foto Profil"
-                                id="avatarPreview"
-                                style="width:100%;height:100%;object-fit:cover;border-radius:50%;border:3px solid var(--primary-light);">
-                        <?php else: ?>
-                            <div id="avatarPlaceholder"
-                                style="width:100%;height:100%;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:white;border:3px solid var(--primary-light);">
-                                <?= strtoupper(substr($profile['nama_lengkap'] ?? 'U', 0, 1)) ?>
-                            </div>
-                            <img src="" alt="Foto Profil" id="avatarPreview"
-                                style="width:100%;height:100%;object-fit:cover;border-radius:50%;border:3px solid var(--primary-light);display:none;position:absolute;top:0;left:0;">
-                        <?php endif; ?>
+        .pf-avatar-wrap { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+        .pf-avatar-box { position:relative; width:72px; height:72px; flex-shrink:0; }
+        .pf-avatar-box img, .pf-avatar-placeholder { width:72px; height:72px; border-radius:50%; object-fit:cover; border:2px solid var(--border); }
+        .pf-avatar-placeholder { background:linear-gradient(135deg,var(--primary),var(--accent)); display:flex; align-items:center; justify-content:center; font-size:1.6rem; color:white; font-weight:700; }
+        .pf-cam-btn { position:absolute; bottom:-2px; right:-2px; background:var(--primary); color:white; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; border:2px solid var(--bg-card); font-size:.65rem; z-index:2; }
+        .pf-name { font-weight:800; font-size:1rem; color:var(--text-heading); line-height:1.2; }
+        .pf-role { font-size:.72rem; color:var(--text-muted); }
 
-                        <label for="fotoInput"
-                            style="position:absolute;bottom:0;right:0;background:var(--primary);color:white;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid var(--bg-card);box-shadow:0 2px 5px rgba(0,0,0,0.2);z-index:2;">
-                            <i class="fas fa-camera" style="font-size:0.8rem;"></i>
-                        </label>
-                        <input type="file" id="fotoInput" style="display:none;"
-                            accept="image/png, image/jpeg, image/jpg">
+        .pf-info-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+        .pf-info-item { padding:8px 10px; background:var(--bg-input); border-radius:var(--radius-sm); }
+        .pf-info-label { font-size:.62rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; font-weight:600; margin-bottom:1px; }
+        .pf-info-val { font-size:.82rem; font-weight:700; color:var(--text-heading); }
+
+        .pf-form .form-group { margin-bottom:10px; }
+        .pf-form .form-label { font-size:.75rem; margin-bottom:3px; }
+        .pf-form .form-control { padding:8px 12px; font-size:.82rem; }
+        .pf-form textarea.form-control { min-height:60px; }
+    </style>
+
+    <div class="pf-grid">
+        <!-- Left Sidebar: Avatar + PKL Data + Password -->
+        <div class="pf-sidebar">
+            <!-- Profile Card -->
+            <div class="pf-card animate-item">
+                <div class="pf-card-body">
+                    <div class="pf-avatar-wrap">
+                        <div class="pf-avatar-box">
+                            <?php if (!empty($profile['foto']) && file_exists(__DIR__ . '/../uploads/profil/' . $profile['foto'])): ?>
+                                <img src="<?= BASE_URL ?>/uploads/profil/<?= $profile['foto'] ?>" alt="Foto" id="avatarPreview">
+                            <?php else: ?>
+                                <div class="pf-avatar-placeholder" id="avatarPlaceholder">
+                                    <?= strtoupper(substr($profile['nama_lengkap'] ?? 'U', 0, 1)) ?>
+                                </div>
+                                <img src="" alt="Foto" id="avatarPreview" style="display:none;position:absolute;top:0;left:0;" class="pf-avatar-box">
+                            <?php endif; ?>
+                            <label for="fotoInput" class="pf-cam-btn"><i class="fas fa-camera"></i></label>
+                            <input type="file" id="fotoInput" style="display:none;" accept="image/png, image/jpeg, image/jpg">
+                        </div>
+                        <div>
+                            <div class="pf-name"><?= htmlspecialchars($profile['nama_lengkap'] ?? 'User') ?></div>
+                            <div class="pf-role"><?= htmlspecialchars($profile['kelas'] ?? '') ?> · <?= htmlspecialchars($profile['jurusan'] ?? '') ?></div>
+                        </div>
                     </div>
 
-                    <h3 style="color:var(--text-heading);margin-bottom:4px;">
-                        <?= htmlspecialchars($profile['nama_lengkap'] ?? 'Nama Profile') ?>
-                    </h3>
+                    <div style="padding:6px 10px;background:rgba(245,158,11,.06);border-radius:var(--radius-sm);font-size:.7rem;color:#b45309;display:flex;align-items:center;gap:6px;margin-bottom:14px;">
+                        <i class="fas fa-exclamation-triangle" style="font-size:.65rem;"></i> Gunakan foto formal (seragam/kemeja).
+                    </div>
 
-
-                    <div class="alert alert-warning"
-                        style="display:inline-flex;padding:6px 12px;font-size:0.75rem;margin-bottom:0;">
-                        <i class="fas fa-exclamation-triangle" style="margin-right:6px;"></i>
-                        Pastikan menggunakan foto profil FORMAL (Seragam/Kemeja).
+                    <div class="pf-info-grid">
+                        <div class="pf-info-item">
+                            <div class="pf-info-label">NISN</div>
+                            <div class="pf-info-val"><?= htmlspecialchars($profile['nisn'] ?? '-') ?></div>
+                        </div>
+                        <div class="pf-info-item">
+                            <div class="pf-info-label">Kelas</div>
+                            <div class="pf-info-val"><?= htmlspecialchars($profile['kelas'] ?? '-') ?></div>
+                        </div>
+                        <div class="pf-info-item" style="grid-column:1/-1;">
+                            <div class="pf-info-label">Penempatan PKL</div>
+                            <div class="pf-info-val"><?= htmlspecialchars($profile['nama_perusahaan'] ?? 'Belum ditempatkan') ?></div>
+                        </div>
                     </div>
                 </div>
-
-                <div class="form-group">
-                    <label class="form-label">Nama Lengkap</label>
-                    <input type="text" name="nama_lengkap" class="form-control"
-                        value="<?= htmlspecialchars($profile['nama_lengkap'] ?? '') ?>" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Email</label>
-                    <input type="email" name="email" class="form-control"
-                        value="<?= htmlspecialchars($profile['email'] ?? '') ?>">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">No. HP</label>
-                    <input type="text" name="no_hp" class="form-control"
-                        value="<?= htmlspecialchars($profile['no_hp'] ?? '') ?>">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Alamat Kost / Tempat Tinggal PKL <span style="color:red;">*</span></label>
-                    <textarea name="alamat_kost" class="form-control" rows="3" placeholder="Masukkan alamat lengkap tempat tinggal selama PKL" required><?= htmlspecialchars($profile['alamat_kost'] ?? '') ?></textarea>
-                </div>
-                <button type="submit" class="btn btn-primary w-full">
-                    <i class="fas fa-save"></i> Simpan Perubahan
-                </button>
-            </form>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:20px;">
-            <!-- PKL Info -->
-            <div class="card animate-item">
-                <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-id-card"
-                            style="margin-right:8px;color:var(--primary);"></i>Data PKL</h3>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:12px;">
-                    <div class="info-row"
-                        style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
-                        <span style="color:var(--text-muted);font-size:.85rem;">NISN</span>
-                        <span style="font-weight:600;"><?= htmlspecialchars($profile['nisn'] ?? '-') ?></span>
-                    </div>
-                    <div class="info-row"
-                        style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
-                        <span style="color:var(--text-muted);font-size:.85rem;">Kelas</span>
-                        <span style="font-weight:600;"><?= htmlspecialchars($profile['kelas'] ?? '-') ?></span>
-                    </div>
-                    <div class="info-row"
-                        style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
-                        <span style="color:var(--text-muted);font-size:.85rem;">Jurusan</span>
-                        <span style="font-weight:600;"><?= htmlspecialchars($profile['jurusan'] ?? '-') ?></span>
-                    </div>
-                    <div class="info-row" style="display:flex;justify-content:space-between;padding:8px 0;">
-                        <span style="color:var(--text-muted);font-size:.85rem;">Penempatan</span>
-                        <span style="font-weight:600;">
-                            <?= htmlspecialchars($profile['nama_perusahaan'] ?? 'Belum ditempatkan') ?>
-                        </span>
-                    </div>
-                </div>
-                
-                <a href="<?= BASE_URL ?>/siswa/kartu_pkl.php" class="btn btn-outline" style="width:100%;margin-top:20px;justify-content:center;border-style:dashed;border-width:2px;">
-                    <i class="fas fa-id-badge" style="margin-right:8px;"></i> Cetak / Unduh ID Card PKL
-                </a>
             </div>
 
             <!-- Change Password -->
-            <div class="card animate-item">
-                <div class="card-header">
-                    <h3 class="card-title"><i class="fas fa-lock"
-                            style="margin-right:8px;color:var(--primary);"></i>Ganti Password</h3>
+            <div class="pf-card animate-item">
+                <div class="pf-card-head"><i class="fas fa-lock" style="color:#94a3b8;"></i> Ganti Password</div>
+                <div class="pf-card-body pf-form">
+                    <form method="POST">
+                        <input type="hidden" name="action" value="change_password">
+                        <div class="form-group">
+                            <label class="form-label">Password Lama</label>
+                            <input type="password" name="current_password" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password Baru</label>
+                            <input type="password" name="new_password" class="form-control" required minlength="6">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Konfirmasi Baru</label>
+                            <input type="password" name="confirm_password" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-warning btn-sm" style="width:100%;justify-content:center;">
+                            <i class="fas fa-key"></i> Ubah Password
+                        </button>
+                    </form>
                 </div>
-                <form method="POST">
-                    <input type="hidden" name="action" value="change_password">
+            </div>
+        </div>
+
+        <!-- Right: Edit Form -->
+        <div class="pf-card animate-item">
+            <div class="pf-card-head"><i class="fas fa-edit" style="color:#94a3b8;"></i> Edit Informasi Profil</div>
+            <div class="pf-card-body pf-form">
+                <form method="POST" enctype="multipart/form-data" id="profileForm">
+                    <input type="hidden" name="action" value="update_profile">
+                    <input type="hidden" name="cropped_foto" id="croppedFotoInput">
+
                     <div class="form-group">
-                        <label class="form-label">Password Lama</label>
-                        <input type="password" name="current_password" class="form-control" required>
+                        <label class="form-label">Nama Lengkap</label>
+                        <input type="text" name="nama_lengkap" class="form-control"
+                            value="<?= htmlspecialchars($profile['nama_lengkap'] ?? '') ?>" required>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control"
+                                value="<?= htmlspecialchars($profile['email'] ?? '') ?>">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">No. HP</label>
+                            <input type="text" name="no_hp" class="form-control"
+                                value="<?= htmlspecialchars($profile['no_hp'] ?? '') ?>">
+                        </div>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Password Baru</label>
-                        <input type="password" name="new_password" class="form-control" required minlength="6">
+                        <label class="form-label">Alamat Kost / Tempat Tinggal PKL <span style="color:red;">*</span></label>
+                        <textarea name="alamat_kost" class="form-control" rows="2"
+                            placeholder="Alamat lengkap tempat tinggal selama PKL" required><?= htmlspecialchars($profile['alamat_kost'] ?? '') ?></textarea>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label">Konfirmasi Password Baru</label>
-                        <input type="password" name="confirm_password" class="form-control" required>
-                    </div>
-                    <button type="submit" class="btn btn-warning w-full">
-                        <i class="fas fa-key"></i> Ubah Password
+                    <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+                        <i class="fas fa-save"></i> Simpan Perubahan
                     </button>
                 </form>
             </div>
@@ -332,7 +333,7 @@ include __DIR__ . '/../includes/sidebar.php';
         <div
             style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
             <h3 style="font-size:1rem;font-weight:700;color:var(--text-heading);margin:0;">
-                <i class="fas fa-crop-alt" style="margin-right:8px;color:var(--primary);"></i>Crop Foto Profil
+                <i class="fas fa-crop-alt" style="margin-right:8px;color:#94a3b8;"></i>Crop Foto Profil
             </h3>
             <button type="button" onclick="closeCropModal()"
                 style="background:none;border:none;font-size:1.2rem;color:var(--text-muted);cursor:pointer;padding:4px;">

@@ -1,0 +1,27 @@
+{
+  "name": "elina",
+  "version": "1.0.0",
+  "description": "**ELINA** adalah aplikasi web untuk mempermudah monitoring kegiatan Praktek Kerja Industri (Prakerin/PKL) siswa jurusan Elektronika Industri di SMKN 2 Garut. Aplikasi ini mengintegrasikan presensi berbasis lokasi (GPS) dan jurnal kegiatan harian dalam satu platform yang mudah diakses.",
+  "main": "sw.js",
+  "scripts": {
+    "build": "tailwindcss -i ./assets/css/tailwind-input.css -o ./assets/css/tailwind.css",
+    "watch": "tailwindcss -i ./assets/css/tailwind-input.css -o ./assets/css/tailwind.css --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RafiMlnf/prakELINk.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/RafiMlnf/prakELINk/issues"
+  },
+  "homepage": "https://github.com/RafiMlnf/prakELINk#readme",
+  "devDependencies": {
+    "autoprefixer": "^10.5.0",
+    "postcss": "^8.5.15",
+    "tailwindcss": "^3.4.19"
+  }
+}

@@ -170,9 +170,11 @@ function formatDistance(meters) {
 // ---- Register Service Worker (PWA) ----
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/ELINA/sw.js')
+        navigator.serviceWorker.register('/ELINA/sw.js', { updateViaCache: 'none' })
             .then(registration => {
                 console.log('ServiceWorker registered with scope:', registration.scope);
+                // Force update check
+                registration.update();
             })
             .catch(error => {
                 console.error('ServiceWorker registration failed:', error);

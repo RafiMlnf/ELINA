@@ -110,7 +110,7 @@ markNotifikasiRead($_SESSION['user_id'], 'jurnal');
 
     <div class="card mb-3">
         <div class="card-header">
-            <h3 class="card-title"><i class="fas fa-book-open" style="margin-right:8px;color:var(--primary);"></i>Jurnal
+            <h3 class="card-title"><i class="fas fa-book-open" style="margin-right:8px;color:#94a3b8;"></i>Jurnal
                 Kegiatan PKL</h3>
             <button class="btn btn-primary btn-sm" onclick="openModal('addJurnalModal')">
                 <i class="fas fa-plus"></i> <span class="hide-on-mobile">Tulis Jurnal</span>

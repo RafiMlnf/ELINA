@@ -30,7 +30,7 @@ include __DIR__ . '/../includes/sidebar.php';
 
     <div class="card mb-3">
         <div class="card-header">
-            <h3 class="card-title"><i class="fas fa-id-card" style="margin-right:8px;color:var(--primary);"></i>Kartu Tanda PKL</h3>
+            <h3 class="card-title"><i class="fas fa-id-card" style="margin-right:8px;color:#94a3b8;"></i>Kartu Tanda PKL</h3>
         </div>
         <div class="card-body" style="display:flex;flex-direction:column;align-items:center;padding:30px 15px;">
             <p style="text-align:center;color:var(--text-secondary);margin-bottom:24px;max-width:400px;">
@@ -74,7 +74,7 @@ include __DIR__ . '/../includes/sidebar.php';
 
                     <div style="background:#f8fafc;border-radius:14px;padding:14px;text-align:left;border:1px solid #f1f5f9;">
                         <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;">
-                            <div style="width:32px;height:32px;border-radius:8px;background:rgba(34,211,238,0.15);display:flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0;">
+                            <div style="width:32px;height:32px;border-radius:8px;background:transparent;border:1.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center;color:#94a3b8;flex-shrink:0;">
                                 <i class="fas fa-graduation-cap"></i>
                             </div>
                             <div>
@@ -83,7 +83,7 @@ include __DIR__ . '/../includes/sidebar.php';
                             </div>
                         </div>
                         <div style="display:flex;align-items:flex-start;gap:12px;">
-                            <div style="width:32px;height:32px;border-radius:8px;background:rgba(16,185,129,0.15);display:flex;align-items:center;justify-content:center;color:#10b981;flex-shrink:0;">
+                            <div style="width:32px;height:32px;border-radius:8px;background:transparent;border:1.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center;color:#94a3b8;flex-shrink:0;">
                                 <i class="fas fa-building"></i>
                             </div>
                             <div>
