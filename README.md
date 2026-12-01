@@ -1,46 +1,48 @@
-# ELINA - Sistem Monitoring Prakerin SMKN 2 Garut
+# ELINA — Sistem Monitoring Prakerin SMKN 2 Garut
 
-**ELINA** adalah aplikasi web untuk mempermudah monitoring kegiatan Praktek Kerja Industri (Prakerin/PKL) siswa jurusan Elektronika Industri di SMKN 2 Garut. Aplikasi ini mengintegrasikan presensi berbasis lokasi (GPS) dan jurnal kegiatan harian dalam satu platform yang mudah diakses.
+Aplikasi web monitoring kegiatan Praktek Kerja Industri (Prakerin/PKL) siswa jurusan **Elektronika Industri** di **SMKN 2 Garut**. Proyek ini telah dimigrasi penuh ke **Next.js (Frontend)**, **Express.js (Backend)**, dan **PostgreSQL 18**.
 
-## Fitur Utama
+## Struktur Proyek
 
-- **Presensi Berbasis GPS**  
-  Siswa melakukan *check-in* dan *check-out* presensi yang divalidasi berdasarkan koordinat lokasi tempat PKL (Geolocation & Radius Check).
+```text
+ELINA/
+├── .env                    # Konfigurasi environment root
+├── .env.example
+├── package.json            # Script monorepo (dev:backend, dev:frontend, build)
+├── backend/                # Express.js REST API + PostgreSQL
+│   ├── .env                # Konfigurasi environment backend
+│   ├── .env.example
+│   ├── database/
+│   │   ├── schema.sql      # Skema tabel PostgreSQL
+│   │   └── seed.sql        # Data migrasi dari MySQL
+│   ├── uploads/            # File upload (profil, presensi, jurnal, pengajuan)
+│   └── src/
+│       ├── index.js
+│       ├── config/db.js
+│       ├── middleware/
+│       ├── routes/
+│       └── utils/
+└── frontend/               # Next.js 15 (App Router) + Tailwind CSS
+    ├── .env                # Konfigurasi environment frontend
+    ├── .env.example
+    ├── public/img/
+    └── src/
+        ├── app/
+        ├── components/
+        └── lib/
+```
 
-- **Jurnal Kegiatan Digital**  
-  Pencatatan aktivitas harian siswa disertai bukti foto kegiatan, memudahkan pembina dalam memantau progress siswa.
+## Menjalankan Aplikasi
 
-- **Multi-Role User**  
-  - **Siswa**: Melakukan presensi, mengisi jurnal, dan melihat riwayat kegiatan.
-  - **Pembina**: MemVerifikasi jurnal, memantau kehadiran siswa bimbingan, dan memberikan catatan evaluasi.
-  - **Admin**: Manajemen data siswa, guru, lokasi industri, dan pengaturan sistem.
-
-- **Laporan & Rekapitulasi**  
-  Fitur ekspor data presensi dan jurnal ke format Excel untuk kebutuhan administrasi sekolah.
-
-- **Manajemen Profil**  
-  Fitur upload foto profil dengan *image cropping* terintegrasi.
-
-## Teknologi yang Digunakan
-
-- **Backend**: Native PHP 8.0+
-- **Database**: MySQL / MariaDB
-- **Frontend**: HTML5, CSS3 (Custom Styling), JavaScript
-- **Libraries & API**:
-  - `Leaflet.js` (Peta & Lokasi)
-  - `Cropper.js` (Manipulasi Gambar)
-  - `Font Awesome` (Ikon Interface)
-  - `Google Fonts` (Tipografi)
-
-## Instalasi
-
-1. Clone repositori ini ke dalam folder root web server (htdocs/www).
-2. Buat database baru di MySQL (misal: `pkltracker_elina`).
-3. Import file database (jika tersedia) ke dalam database yang baru dibuat.
-4. Sesuaikan konfigurasi koneksi database di file `config/database.php`.
-5. Buka aplikasi melalui browser (contoh: `http://localhost/ELINA`).
-
----
-
-Dibuat untuk memenuhi kebutuhan monitoring Prakerin SMKN 2 Garut.
-# ELINA
+1. **Pastikan PostgreSQL 18 aktif** dengan database `pkltracker_elina` (sudah di-import dari `backend/database/schema.sql` dan `backend/database/seed.sql`).
+2. **Jalankan Backend (port 5000)**:
+   ```bash
+   npm run dev:backend
+   ```
+3. **Jalankan Frontend (port 3000)** di terminal terpisah:
+   ```bash
+   npm run dev:frontend
+   ```
+4. Buka browser ke `http://localhost:3000`:
+   - **Portal Siswa**: `http://localhost:3000/login`
+   - **Portal Admin / Pembimbing**: `http://localhost:3000/admin/login`

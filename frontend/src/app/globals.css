@@ -1,0 +1,171 @@
+@import './elina-legacy.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Ensure legacy CSS variables take precedence over Tailwind preflight */
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg-body);
+  color: var(--text);
+}
+
+/* Siswa Dashboard exact classes from siswa/index.php */
+.dash-header {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.dash-header-left h2 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--text-heading);
+  letter-spacing: -0.03em;
+  margin-bottom: 4px;
+}
+.dash-header-left p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.placement-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.placement-badge.ok {
+  background: rgba(28, 57, 142, 0.09);
+  color: var(--primary);
+}
+.placement-badge.warn {
+  background: rgba(230, 25, 25, 0.1);
+  color: var(--danger);
+}
+.stat-table-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.st-item {
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-right: 1px solid var(--border);
+}
+.st-item:last-child {
+  border-right: none;
+}
+.st-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  background: transparent;
+  border: 1.5px solid #78808b;
+  color: #94a3b8;
+}
+.st-val {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-heading);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.st-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 3px;
+}
+.actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.qa-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+  transition: var(--transition);
+}
+.qa-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.qa-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(28, 57, 142, 0.1);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+.qa-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--text-heading);
+}
+.qa-desc {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+@media (max-width: 900px) {
+  .stat-table-card {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .st-item:nth-child(2) {
+    border-right: none;
+  }
+  .st-item:nth-child(1),
+  .st-item:nth-child(2) {
+    border-bottom: 1px solid var(--border);
+  }
+}
+@media (max-width: 600px) {
+  .stat-table-card {
+    grid-template-columns: 1fr;
+  }
+  .st-item {
+    border-right: none !important;
+    border-bottom: 1px solid var(--border);
+  }
+  .st-item:last-child {
+    border-bottom: none;
+  }
+  .actions-row {
+    grid-template-columns: 1fr;
+  }
+}

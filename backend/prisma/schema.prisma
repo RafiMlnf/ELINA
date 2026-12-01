@@ -1,0 +1,169 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model jurnal {
+  id                 Int      @id @default(autoincrement())
+  siswa_id           Int
+  tanggal            DateTime @db.Date
+  judul_kegiatan     String   @db.VarChar(200)
+  deskripsi_kegiatan String
+  foto_kegiatan      String?  @db.VarChar(255)
+  file_laporan       String?  @db.VarChar(255)
+  status             String   @default("pending") @db.VarChar(20)
+  catatan_pembimbing String?
+  created_at         DateTime @default(now()) @db.Timestamp(6)
+  updated_at         DateTime @default(now()) @db.Timestamp(6)
+  siswa              siswa    @relation(fields: [siswa_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([siswa_id], map: "idx_jurnal_siswa_id")
+  @@index([tanggal], map: "idx_jurnal_tanggal")
+}
+
+model notifikasi {
+  id         Int      @id @default(autoincrement())
+  user_id    Int
+  tipe       String   @db.VarChar(50)
+  pesan      String
+  link       String?  @db.VarChar(255)
+  is_read    Boolean  @default(false)
+  created_at DateTime @default(now()) @db.Timestamp(6)
+  users      users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id], map: "idx_notifikasi_user_id")
+}
+
+model penempatan {
+  id                Int       @id @default(autoincrement())
+  nama_perusahaan   String    @db.VarChar(150)
+  alamat            String
+  latitude          Decimal   @db.Decimal(10, 8)
+  longitude         Decimal   @db.Decimal(11, 8)
+  radius_meter      Int       @default(100)
+  kontak_perusahaan String?   @db.VarChar(100)
+  tanggal_mulai     DateTime? @db.Date
+  tanggal_selesai   DateTime? @db.Date
+  is_active         Boolean   @default(true)
+  created_at        DateTime  @default(now()) @db.Timestamp(6)
+  siswa             siswa[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model pengajuan_jam_kerja {
+  id            Int      @id @default(autoincrement())
+  siswa_id      Int
+  jam_masuk     DateTime @db.Time(6)
+  jam_pulang    DateTime @db.Time(6)
+  status        String   @default("pending") @db.VarChar(20)
+  catatan_admin String?
+  created_at    DateTime @default(now()) @db.Timestamp(6)
+  siswa         siswa    @relation(fields: [siswa_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([siswa_id], map: "idx_pengajuan_jam_kerja_siswa_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model pengajuan_pkl {
+  id                 Int       @id @default(autoincrement())
+  siswa_id           Int
+  nama_perusahaan    String    @db.VarChar(150)
+  alamat_perusahaan  String
+  bidang_usaha       String?   @db.VarChar(100)
+  nama_pimpinan      String?   @db.VarChar(100)
+  no_telp_perusahaan String?   @db.VarChar(30)
+  email_perusahaan   String?   @db.VarChar(100)
+  latitude           Decimal?  @db.Decimal(10, 8)
+  longitude          Decimal?  @db.Decimal(11, 8)
+  tanggal_mulai      DateTime  @db.Date
+  tanggal_selesai    DateTime  @db.Date
+  surat_permohonan   String?   @db.VarChar(255)
+  surat_balasan      String?   @db.VarChar(255)
+  dokumen_pendukung  String?   @db.VarChar(255)
+  status             String    @default("pending") @db.VarChar(20)
+  catatan_admin      String?
+  reviewed_by        Int?
+  reviewed_at        DateTime? @db.Timestamp(6)
+  created_at         DateTime  @default(now()) @db.Timestamp(6)
+  updated_at         DateTime  @default(now()) @db.Timestamp(6)
+  users              users?    @relation(fields: [reviewed_by], references: [id], onUpdate: NoAction)
+  siswa              siswa     @relation(fields: [siswa_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([reviewed_by], map: "idx_pengajuan_pkl_reviewed_by")
+  @@index([siswa_id], map: "idx_pengajuan_pkl_siswa_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model presensi {
+  id           Int       @id @default(autoincrement())
+  siswa_id     Int
+  tanggal      DateTime  @db.Date
+  jam_masuk    DateTime? @db.Time(6)
+  jam_keluar   DateTime? @db.Time(6)
+  lat_masuk    Decimal?  @db.Decimal(10, 8)
+  lng_masuk    Decimal?  @db.Decimal(11, 8)
+  lat_keluar   Decimal?  @db.Decimal(10, 8)
+  lng_keluar   Decimal?  @db.Decimal(11, 8)
+  jarak_masuk  Decimal?  @db.Decimal(10, 2)
+  jarak_keluar Decimal?  @db.Decimal(10, 2)
+  status       String    @default("hadir") @db.VarChar(20)
+  keterangan   String?
+  foto_masuk   String?   @db.VarChar(255)
+  created_at   DateTime  @default(now()) @db.Timestamp(6)
+  foto_keluar  String?   @db.VarChar(255)
+  siswa        siswa     @relation(fields: [siswa_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([siswa_id, tanggal], map: "unique_presensi")
+  @@index([siswa_id], map: "idx_presensi_siswa_id")
+  @@index([tanggal], map: "idx_presensi_tanggal")
+}
+
+model siswa {
+  id                               Int                   @id @default(autoincrement())
+  user_id                          Int
+  nisn                             String                @unique @db.VarChar(20)
+  kelas                            String                @db.VarChar(20)
+  jurusan                          String                @db.VarChar(100)
+  no_hp                            String?               @db.VarChar(20)
+  penempatan_id                    Int?
+  pembimbing_id                    Int?
+  created_at                       DateTime              @default(now()) @db.Timestamp(6)
+  alamat_rumah                     String?
+  lat_rumah                        Decimal?              @db.Decimal(10, 8)
+  long_rumah                       Decimal?              @db.Decimal(11, 8)
+  alamat_kost                      String?
+  jurnal                           jurnal[]
+  pengajuan_jam_kerja              pengajuan_jam_kerja[]
+  pengajuan_pkl                    pengajuan_pkl[]
+  presensi                         presensi[]
+  users_siswa_pembimbing_idTousers users?                @relation("siswa_pembimbing_idTousers", fields: [pembimbing_id], references: [id], onUpdate: NoAction)
+  penempatan                       penempatan?           @relation(fields: [penempatan_id], references: [id], onUpdate: NoAction)
+  users_siswa_user_idTousers       users                 @relation("siswa_user_idTousers", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([pembimbing_id], map: "idx_siswa_pembimbing_id")
+  @@index([penempatan_id], map: "idx_siswa_penempatan_id")
+  @@index([user_id], map: "idx_siswa_user_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model users {
+  id                               Int             @id @default(autoincrement())
+  username                         String          @unique @db.VarChar(50)
+  password                         String          @db.VarChar(255)
+  nama_lengkap                     String          @db.VarChar(100)
+  email                            String?         @db.VarChar(100)
+  role                             String          @default("siswa") @db.VarChar(20)
+  foto                             String?         @db.VarChar(255)
+  is_active                        Boolean         @default(true)
+  created_at                       DateTime        @default(now()) @db.Timestamp(6)
+  updated_at                       DateTime        @default(now()) @db.Timestamp(6)
+  notifikasi                       notifikasi[]
+  pengajuan_pkl                    pengajuan_pkl[]
+  siswa_siswa_pembimbing_idTousers siswa[]         @relation("siswa_pembimbing_idTousers")
+  siswa_siswa_user_idTousers       siswa[]         @relation("siswa_user_idTousers")
+}
